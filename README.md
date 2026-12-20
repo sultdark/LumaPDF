@@ -4,10 +4,12 @@
   <p><strong>Read comfortably after dark. Write notes directly beneath the words you select.</strong></p>
   <p>Created by <strong>Sult</strong></p>
   <p>Windows 10 &amp; 11 · x64 · Works offline · No account or subscription</p>
-  <p><a href="https://github.com/sultdark/LumaPDF/raw/be737eced501b7b61955a1bbcfe08a79151858d4/LumaPDF-1.2.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
+  <p><a href="https://github.com/sultdark/LumaPDF/raw/23973c54b6fe916ea344fd3eb114a461003628d9/LumaPDF-1.3.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
 </div>
 
-![A small note editor directly below a highlighted number on page 1, line 8](docs/editor.png)
+![Luma PDF with the inline editor on line 6, two saved notes and the Save PDF with notes button](docs/example.png)
+
+[Open the example PDF with two saved notes](docs/example-with-notes.pdf) · [See the same notes as Markdown](docs/example-notes.md)
 
 Luma PDF is a Windows reader for books, articles and research papers. Open a PDF, choose a comfortable color pair and select any passage to start writing. Each note remembers the page, the line numbers and the exact words you selected.
 
@@ -15,13 +17,20 @@ When a chart relies on color, press <kbd>0</kbd> to see the original page. Press
 
 ## Get started
 
-1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/be737eced501b7b61955a1bbcfe08a79151858d4/LumaPDF-1.2.0-Windows-x64.zip) and choose **Extract All**.
+1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/23973c54b6fe916ea344fd3eb114a461003628d9/LumaPDF-1.3.0-Windows-x64.zip) and choose **Extract All**.
 2. Open the extracted folder and double-click **LumaPDF.exe**. Keep the adjacent files and folders together.
 3. Try the sample paper, drag in a PDF, or press <kbd>Ctrl</kbd> + <kbd>O</kbd>. You can also choose Luma PDF from Windows **Open with**.
 
-The portable build requires .NET Framework 4.8 and a current [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned. The [release page](https://github.com/sultdark/LumaPDF/releases/tag/v1.2.0) lists the SHA-256 checksum for the Windows ZIP.
+The portable build requires .NET Framework 4.8 and a current [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned. The [release page](https://github.com/sultdark/LumaPDF/releases/tag/v1.3.0) lists the SHA-256 checksum for the Windows ZIP.
 
 ## Take notes and share them
+
+### Save one PDF with the comments inside
+
+Open **Notes** and choose **Save PDF with notes**, or press <kbd>Ctrl + S</kbd>. Pick a new filename such as **Article-notes.pdf**. Luma saves a separate copy in the original page colors. Share that one file. The recipient can open the highlights and page comments in a PDF reader that supports annotations.
+
+Open the copy in Luma PDF to keep editing. Export another copy after making changes. Reading filters and margin numbers stay in the app. Page and line references travel with the comments. For protected or digitally signed files, use **Save Markdown**.
+
 
 ### Select a few words or click a line number
 
@@ -32,21 +41,24 @@ Every page starts at line 1. Drag over the words you want to keep, then type in 
 - **Ctrl + C** copies the selected passage before you start typing.
 - **Notes → Add page note** lets you comment on a chart, photograph or scan.
 
-[![Text highlighted in Cream mode with an empty note box under the selection](docs/select.png)](docs/select.png)
+| Select a passage | Write under the selection |
+|:---:|:---:|
+| [![Empty inline editor](docs/select.png)](docs/select.png) | [![Note in progress](docs/editor.png)](docs/editor.png) |
 
 ### Return to the exact passage
 
-Click a reference such as **Page 2 · Lines 16–17** in Notes to jump to the highlight. Saved lines are marked in amber. **Edit** opens the same small box for revising or deleting a note.
+Click a reference such as **Page 2 · Lines 16–17** in Notes to jump to the highlight. Saved lines are marked in amber. The pencil icon opens the same small box for revising or deleting a note. Click a quote to expand it. With four or more notes, search across your comments, quotes and line references.
 
 ![The Notes panel in Charcoal mode with two saved passages and their matching page and line references](docs/notebook.png)
 
 | What you want to share | What to click |
 |---|---|
-| A single quote and note | **Copy** beside the note |
+| The document with comments | **Save PDF with notes** |
+| A single quote and note | The copy icon beside it |
 | All notes in page order | **Copy all notes** |
-| A readable file to share or keep | **Save notes as Markdown** |
+| A readable file to share or keep | **Save Markdown** |
 
-[View the sample export](docs/example-notes.md). Each entry separates the quoted passage from your comment. The file contains text only. You choose where to send it.
+[View the sample export](docs/example-notes.md). Each entry separates the quoted passage from your comment. The Markdown file contains text only. You choose where to send it.
 
 Page numbers follow the viewer and may differ from printed labels. Line numbers come from the PDF's text positions. They stay the same as you zoom or rotate. Unusual layouts and dense tables can group lines differently, so check the quote alongside the number. Image-only scans need a text layer for line numbering.
 
@@ -98,7 +110,7 @@ The reader includes these references under **Reading modes → Studies & colors*
 
 - Luma reads PDFs locally. It has no document upload, analytics or cloud service. WebView2 maintains its own browser profile and may check for updates.
 - Notes and quotes are stored in plain text in the local WebView2 profile under `%LOCALAPPDATA%\LumaPDF\WebView`, including notes from password-protected PDFs. Use care on shared PCs.
-- Identical copies share notes, even after renaming. An edited PDF is treated as a different document. Export notes before clearing the profile. Markdown is a readable backup and cannot currently be imported.
+- Identical copies share notes, even after renaming. An edited PDF is treated as a different document. Save a PDF with notes before clearing the profile. Markdown is a readable backup and cannot currently be imported.
 - Search, copying and passage notes require selectable text. Scans support page notes and color filters. The reader does not perform OCR, edit the original PDF or run embedded PDF scripts.
 
 ## Development and feedback

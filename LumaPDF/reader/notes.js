@@ -1,3 +1,4 @@
+import {annotatedPdf,downloadPdf} from './pdf-notes.js';
 import {setupLines} from './lines.js';
 import {panel} from './modes.js';
 
@@ -66,6 +67,7 @@ export function asMarkdown(name,pages,notes,pageLabel){
 }
 
 export function setupNotes({bus,viewer,container,jump,say}){
+  let pdf=null,embedded=[],writing=false;
   let filename='',key='',total=0,notes=[],draft=null,active=null;
   let scheduled=false,scrollToMark=false,dragging=false,deletePending=false;
   const editor=$('noteEditor'),body=$('noteBody'),host=window.chrome?.webview;
@@ -112,33 +114,55 @@ export function setupNotes({bus,viewer,container,jump,say}){
     if(document.body.classList.contains('focus'))$('exitFocus').click();
     panel(true,true);
   }
+  function iconButton(label,cls,icon,act){
+    const b=button('',cls,act);
+    b.title=label;b.setAttribute('aria-label',label);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use=document.createElementNS(svg.namespaceURI,'use');
+    svg.classList.add('icon');use.setAttribute('href','#'+icon);
+    svg.append(use);b.append(svg);return b;
+  }
+  $('filterNotes').oninput=()=>draw();
   function draw(){
     const list=$('noteList');
     list.replaceChildren();
     $('noteCount').textContent=String(notes.length);
-    $('noteCount').hidden=$('shareBox').hidden=!notes.length;
+    $('noteCount').hidden=!notes.length;
+    $('boardCount').textContent=String(notes.length);
+    $('shareBox').hidden=!notes.length&&!embedded.length;
+    $('filterNotes').parentElement.hidden=notes.length<4;
+    const search=notes.length>=4?$('filterNotes').value.trim().toLowerCase():'';
     $('noNotes').hidden=notes.length>0;
     for(const n of notes){
+      if(search&&![n.body,n.quote,lines.label(n)].some(t=>t.toLowerCase().includes(search)))continue;
       const card=element('article','entry','');
+      card.classList.toggle('selected',active===n.id);
       card.dataset.key=n.id;
       const head=element('div','row',''),actions=element('div','actions','');
-      actions.append(button('Copy','copyOne',()=>share([n],false)),button('Edit','editOne',()=>edit(n)));
+      actions.append(iconButton('Copy note','copyOne','copy',()=>share([n],false)),iconButton('Edit note','editOne','pen',()=>{
+        if(innerWidth<=800)panel(false);
+        edit(n);
+      }));
       head.append(button(lines.label(n),'loc',()=>{
         if(innerWidth<=800)panel(false);
         active=n.id;scrollToMark=!!n.anchors.length;
+        for(const el of list.children)el.classList.toggle("selected",el===card);
         jump(n.page);queueMarks();
       }),actions);
       card.append(head);
+      const text=element('p','',n.body);
+      text.dir='auto';card.append(text);
       if(n.quote){
         const q=element('blockquote','',n.quote);
+        q.title=n.quote;q.onclick=()=>q.classList.toggle('expanded');
         q.dir='auto';card.append(q);
       }
-      const text=element('p','',n.body);
-      text.dir='auto';card.append(text);list.append(card);
+      list.append(card);
     }
+    if(search&&!list.childElementCount)list.append(element('p','emptyResult','No matching notes.'));
     queueMarks();
   }
-function rangeOf(a){
+  function rangeOf(a){
     const layer=viewer.getPageView(a.page-1)?.div?.querySelector('.textLayer');
     if(!layer?.isConnected||!layer.textContent.startsWith(a.text,a.start))return null;
     return textRange(layer,a.start,a.start+a.text.length);
@@ -269,7 +293,8 @@ function rangeOf(a){
 
   function fail(msg){$('noteError').textContent=msg;$('noteError').hidden=false;position(true)}
   function read(){
-    const data=JSON.parse(localStorage.getItem(key)||'[]');
+    const stored=localStorage.getItem(key);
+    const data=stored===null?embedded.slice():JSON.parse(stored);
     if(!Array.isArray(data))throw Error('Unknown notes format');
     return data;
   }
@@ -286,12 +311,12 @@ function rangeOf(a){
       const next=latest.filter(n=>n.id!==id);
       if(!remove)next.push({...draft,id,body});
       next.sort((a,b)=>a.page-b.page||(a.anchors[0]?.start??-1)-(b.anchors[0]?.start??-1));
-      if(next.length)localStorage.setItem(key,JSON.stringify(next));else localStorage.removeItem(key);
+      if(next.length||embedded.length)localStorage.setItem(key,JSON.stringify(next));else localStorage.removeItem(key);
       notes=next;
     }catch{fail('Could not save locally. Copy your note before closing and check available storage.');return}
     active=remove?null:id;
     scrollToMark=false;
-    closeEditor();draw();
+    $('filterNotes').value='';closeEditor();draw();
     if(!show){say('Note saved.');return}
     showPanel();
     const card=Array.from($('noteList').children).find(el=>el.dataset.key===id);
@@ -326,11 +351,40 @@ function rangeOf(a){
     }
   }
   host?.addEventListener('message',e=>{
+    if(e.data==='pdfsaved')say('PDF with notes saved.');
+    if(e.data==='pdferror')say('Could not save this copy. Try a new filename or location.');
     if(e.data==='copied')say('Copied notes to clipboard.');
     if(e.data==='saved')say('Markdown saved.');
     if(e.data==='copyfail')say('Clipboard unavailable. Use Save notes as Markdown.');
     if(e.data==='savefail')say('Could not save the file. Try another location.');
   });
+  function setWriting(busy){
+    writing=busy;$('savePdf').disabled=busy;
+    $('savePdf').querySelector('span').textContent=busy?'Preparing PDF…':'Save PDF with notes';
+  }
+  async function savePdf(){
+    if(!finish()||!pdf||writing)return;
+    if(!notes.length&&!embedded.length){say('Add a note before saving an annotated copy.');return}
+    const source=pdf,entries=notes.slice(),name=filename;
+    setWriting(true);
+    try{
+      await Promise.all([...new Set(entries.flatMap(n=>n.anchors.map(a=>a.page)))].map(lines.ensure));
+      if(source!==pdf)return;
+      const {bytes,fallback}=await annotatedPdf(source,entries,lines.label,textRange);
+      if(source!==pdf)return;
+      downloadPdf(bytes,name);
+      if(fallback)say('Some passages could only be saved as page comments.');
+    }catch(error){
+      console.warn('PDF export',error.name,error.message);
+      if(source===pdf)say(/^This PDF is /.test(error.message)?error.message:'Could not create the PDF. Your local notes are still here.');
+    }finally{setWriting(false)}
+  }
+  $('savePdf').onclick=savePdf;
+  window.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!document.querySelector('dialog[open]')){
+      e.preventDefault();savePdf();
+    }
+  },true);
   $('copyAll').onclick=()=>share(notes,false);
   $('exportNotes').onclick=()=>share(notes,true);
   window.addEventListener('storage',e=>{if(e.key===key){notes=read();draw()}});
@@ -340,7 +394,8 @@ function rangeOf(a){
       const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       return 'luma.notes.1.'+Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
     },
-    load(name,digest,pdf){
+    load(name,digest,source,imported){
+      pdf=source;embedded=imported;$('filterNotes').value='';
       if(draft)closeEditor();
       getSelection().removeAllRanges();active=null;scrollToMark=false;
       filename=name;key=digest;total=pdf.numPages;lines.load(pdf);

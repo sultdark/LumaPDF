@@ -15,6 +15,9 @@
   <filter id="tint" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
    <feColorMatrix id="tones" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/>
   </filter>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l5-1 12-12-4-4L5 15zM14 6l4 4"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -106,16 +109,19 @@
   </section>
   </div>
   <div id="notesPane" hidden>
-   <div class="row"><h1>My notes</h1><button id="hideNotes" title="Hide notes" aria-label="Hide notes"><svg class="icon"><use href="#close"/></svg></button></div>
-   <button id="pageNote">+ Add page note</button>
-   <div id="noNotes"><h2>Select a passage</h2><p>Select text and type in the box below it, or click a line number. Press <kbd>Ctrl + Enter</kbd> to save.</p><p>For charts and scanned pages, add a page note instead.</p></div>
+   <div class="row noteHeading">
+    <h1>Notes <span id="boardCount"></span></h1>
+    <button id="pageNote" title="Add a note to this page">＋ Page note</button>
+    <button id="hideNotes" title="Hide notes" aria-label="Hide notes"><svg class="icon"><use href="#close"/></svg></button>
+   </div>
+   <div class="noteFilter" hidden><svg class="icon"><use href="#find"/></svg><input id="filterNotes" type="search" placeholder="Search notes and quotes" aria-label="Search notes and quotes"></div>
+   <div id="noNotes"><svg class="icon"><use href="#pen"/></svg><h2>Start with a passage</h2><p>Select words or click a line number. Type a note below the text and press <kbd>Ctrl + Enter</kbd>.</p><p>Use <b>＋ Page note</b> for charts and scans.</p></div>
    <div id="noteList"></div>
    <div id="shareBox" hidden>
-    <button class="primary" id="copyAll">Copy all notes</button>
-    <button id="exportNotes">Save notes as Markdown</button>
-    <p>Includes the filename, page and line references, selected passages and your notes.</p>
+    <button class="primary" id="savePdf" title="Save a separate annotated PDF (Ctrl + S)"><svg class="icon"><use href="#save"/></svg><span>Save PDF with notes</span></button>
+    <div><button id="copyAll" title="Copy all notes"><svg class="icon"><use href="#copy"/></svg>Copy all notes</button>
+    <button id="exportNotes" title="Save notes as Markdown">Save Markdown</button></div>
    </div>
-   <p class="localHint">Notes stay on this PC. Export a copy to keep a backup.</p>
   </div>
  </aside>
 </div>

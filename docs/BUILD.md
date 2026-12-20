@@ -25,12 +25,15 @@ The build uses the 64-bit C# compiler included with .NET Framework. The project 
 | [reader.js](../LumaPDF/reader/reader.js) | PDF.js viewer, passwords, search, zoom, rotation and shortcuts |
 | [modes.js](../LumaPDF/reader/modes.js) | Color filtering, study notes, contrast calculation and display preferences |
 | [lines.js](../LumaPDF/reader/lines.js) | Group text runs into numbered lines and link them to selection offsets |
+| [pdf-notes.js](../LumaPDF/reader/pdf-notes.js) | PDF highlight coordinates, comments and editable copies |
 | [notes.js](../LumaPDF/reader/notes.js) | Text selections, highlights, note storage and Markdown formatting |
 | [index.html](../LumaPDF/reader/index.html) | Local interface and content security policy |
 
 The viewer computes a SHA-256 digest of the PDF bytes to identify the local notebook. It stores quote text, page numbers and offsets separately from the PDF. If text is laid out again, the reader checks the saved text against the selection offsets. It only uses a fallback match when the passage occurs once on that page.
 
 Line numbers use the original PDF viewport, independent of the current zoom. The reader groups nearby baselines and looks for a repeated gap between columns. It processes visible pages and pages with saved notes on demand. A selected passage maps to the text runs it overlaps. Image-only pages support page notes. Complex layouts can require checking the quote alongside the reference.
+
+PDF export uses a separate unrotated text layer for each annotated page. Highlight annotations contain standard quadrilaterals and comments. Page notes use text annotations. Each also stores Luma selection offsets and quote text for editing. When opening a Luma export, the reader removes its own annotations from an in-memory copy and displays them through the notebook. The original file stays untouched.
 
 ## Test
 
@@ -44,6 +47,7 @@ python -X utf8 test_ui.py
 python -X utf8 test_files.py
 python -X utf8 test_notes.py
 python -X utf8 test_lines.py
+python -X utf8 test_export.py
 ```
 
 The tests cover the inline editor, two-column numbering, duplicate text, rotation, clicking a line, all seven modes, search across 50 pages, invalid documents, password retry and cancellation, selection highlights, notebook persistence, edits, Arabic and German text, and agreement between copied notes and the Markdown download.
@@ -54,6 +58,7 @@ An optional `.\build.ps1 -TestBuild` produces a hidden test host called `Check.e
 
 ## Components
 
+- [pdf-lib 1.17.1](https://www.npmjs.com/package/pdf-lib/v/1.17.1) writes PDF annotations locally. The distribution includes its MIT license at reader/pdflib/LICENSE.md.
 - [Mozilla PDF.js 6.5.438](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438) provides the compatibility viewer, worker and runtime data. Its Apache 2.0 license is bundled at `reader/pdfjs/LICENSE`. The character maps, fonts, color profiles and WebAssembly modules include their own notices.
 - [Microsoft WebView2 SDK 1.0.4402.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) provides the managed controls and x64 loader. The ZIP includes Microsoft's license and notice files in `licenses`.
 - [deps.py](../deps.py) verifies the package digests before extracting the runtime files. Keep the PDF.js worker, viewer and library on the same release.

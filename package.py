@@ -2,7 +2,7 @@ from pathlib import Path
 import zipfile,struct,hashlib
 base=Path(__file__).parent.resolve()
 app=base/'LumaPDF'
-out=base/'dist'/'LumaPDF-1.2.0-Windows-x64.zip'
+out=base/'dist'/'LumaPDF-1.3.0-Windows-x64.zip'
 out.parent.mkdir(exist_ok=True)
 items={}
 for p in app.rglob('*'):
@@ -14,7 +14,7 @@ items['README.txt']=(base/'QUICKSTART.txt').read_text(encoding='utf-8').replace(
 for f in ['Luma.cs','app.manifest','Luma.ico','build.ps1']:
     items['source/'+f]=(base/f).read_bytes()
 items['source/build.ps1']=items['source/build.ps1'].replace(b'Push-Location $PSScriptRoot',b'Push-Location (Split-Path -Parent $PSScriptRoot)').replace(b'LumaPDF\\',b'.\\').replace(b':Luma.ico',b':source\\Luma.ico').replace(b':app.manifest',b':source\\app.manifest').replace(b'@options Luma.cs',b'@options source\\Luma.cs')
-items['source/BUILD.txt']=b'''Luma PDF 1.2 by Sult  /  source and reproducibility
+items['source/BUILD.txt']=b'''Luma PDF 1.3 by Sult  /  source and reproducibility
 
 The distributed Windows program is already built. To rebuild the host
 on Windows with the .NET Framework C# compiler, use a copy of the full
@@ -33,7 +33,7 @@ respective licenses. For dependency updates, see the Microsoft.Web.WebView2
 NuGet package and the pdfjs-dist package on npm. Do not mix versions of
 the PDF.js compatibility viewer, PDF runtime and worker.
 '''
-required=['LumaPDF.exe','WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','reader/index.html','reader/reader.js','reader/reader.css','reader/modes.js','reader/notes.js','reader/lines.js','reader/notes.css','reader/Welcome.pdf','reader/pdfjs/build/pdf.min.mjs','reader/pdfjs/build/pdf.worker.min.mjs','reader/pdfjs/web/pdf_viewer.mjs','reader/pdfjs/web/pdf_viewer.css','reader/pdfjs/LICENSE','licenses/WebView2-LICENSE.txt','README.txt']
+required=['LumaPDF.exe','WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','reader/index.html','reader/reader.js','reader/reader.css','reader/modes.js','reader/notes.js','reader/pdf-notes.js','reader/pdflib/pdf-lib.esm.min.js','reader/pdflib/LICENSE.md','reader/lines.js','reader/notes.css','reader/Welcome.pdf','reader/pdfjs/build/pdf.min.mjs','reader/pdfjs/build/pdf.worker.min.mjs','reader/pdfjs/web/pdf_viewer.mjs','reader/pdfjs/web/pdf_viewer.css','reader/pdfjs/LICENSE','licenses/WebView2-LICENSE.txt','README.txt']
 assert all(items[x] for x in required)
 exe=items['LumaPDF.exe']
 offset=struct.unpack_from('<I',exe,60)[0]

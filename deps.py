@@ -38,6 +38,17 @@ def pdfjs():
         if not f.isfile():continue
         if name.startswith(('cmaps/','standard_fonts/','wasm/','iccs/','web/images/')) or name in ('LICENSE','legacy/web/pdf_viewer.css','legacy/web/pdf_viewer.mjs','legacy/build/pdf.min.mjs','legacy/build/pdf.worker.min.mjs'):
             save(web/'pdfjs',name.removeprefix('legacy/'),t.extractfile(f).read())
+def pdflib():
+    v='1.17.1'
+    a=requests.get(f'https://registry.npmjs.org/pdf-lib/-/pdf-lib-{v}.tgz',timeout=70)
+    a.raise_for_status()
+    expected='V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw=='
+    if base64.b64encode(hashlib.sha512(a.content).digest()).decode()!=expected:
+        raise ValueError('pdf-lib package differs from the pinned build')
+    t=tarfile.open(fileobj=io.BytesIO(a.content),mode='r:gz')
+    for f in ('dist/pdf-lib.esm.min.js','LICENSE.md'):
+        save(web/'pdflib',Path(f).name,t.extractfile('package/'+f).read())
+    print('pdf-lib',v)
 if __name__=="__main__":
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        for fut in (pool.submit(pdfjs),pool.submit(browser)):fut.result()
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        for fut in (pool.submit(pdfjs),pool.submit(browser),pool.submit(pdflib)):fut.result()

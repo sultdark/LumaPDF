@@ -1,4 +1,4 @@
-LUMA PDF   /   Windows x64   /   1.2   /   Created by Sult
+LUMA PDF   /   Windows x64   /   1.3   /   Created by Sult
 
 START READING
 
@@ -45,12 +45,17 @@ or press Ctrl + Enter. Clicking elsewhere saves a nonempty note. Press
 Esc or click the X to cancel. Use Add page note for a diagram or scan.
 
 Open Notes and click a page and line reference to return to the passage.
-Choose Edit to revise or delete a note. Copy one note or use Copy all
-notes. Save notes as Markdown creates a UTF-8 file with the filename,
+Click the pencil to revise or delete a note. Copy one note or use Copy all
+notes. Save Markdown creates a UTF-8 file with the filename,
 page and line numbers, quotes and notes. Check them before sharing.
 
 Line detection uses the positions of text in each PDF. Complex layouts
 may group text differently. Image-only pages have no selectable lines.
+
+Choose Save PDF with notes or press Ctrl + S to create a new PDF with
+highlights and comments. Choose a new filename. The copy keeps the
+original page colors. Open it in Luma PDF to edit the notes, or in a
+PDF reader with comments. Use Markdown for protected or signed files.
 
 Notes are stored as plain text in the local WebView2 profile, separate
 from the original PDF. Identical copies share notes, even if renamed.
@@ -62,6 +67,7 @@ SHORTCUTS
 Ctrl + O       Choose a document
 Ctrl + N       Write a note on a selection or page
 Ctrl + Enter   Save a note
+Ctrl + S       Save a new PDF with comments
 Ctrl + Shift + N   Toggle the notes panel
 Ctrl + F       Search for text
 Enter          Next result while searching
@@ -94,6 +100,7 @@ copying. The color filter still works on image-only pages.
 
 BUNDLED COMPONENTS AND SOURCE
 
+pdf-lib 1.17.1, MIT license. See reader/pdflib/LICENSE.md.
 Mozilla PDF.js 6.5.438, compatibility build, Apache License 2.0.
 Its license is in reader\pdfjs\LICENSE. Resource licenses accompany the
 fonts, color profiles, character maps and WebAssembly modules.

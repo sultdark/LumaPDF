@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCopyright("Created by Sult")]
 [assembly: AssemblyProduct("Luma PDF")]
 [assembly: AssemblyDescription("Offline PDF reader with numbered lines and inline notes by Sult")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 internal sealed class Luma : Form
 {
     const string Home = "https://luma.example/";
@@ -87,7 +87,46 @@ internal sealed class Luma : Form
             w.SetVirtualHostNameToFolderMapping("luma.example",root,CoreWebView2HostResourceAccessKind.Deny);
             w.NavigationStarting+=(s,e)=>{if(e.Uri!=Home+"index.html"&&!e.Uri.StartsWith(Home+"index.html#",StringComparison.Ordinal))e.Cancel=true;};
             w.NewWindowRequested+=(s,e)=>{e.Handled=true;};
-            w.DownloadStarting+=(s,e)=>{e.Cancel=true;};
+            w.DownloadStarting+=(s,e)=>{
+                e.Cancel=true;
+                var download=e.DownloadOperation;
+                if(w.Source!=Home+"index.html" || !download.Uri.StartsWith("blob:"+Home,StringComparison.Ordinal)
+                   || !String.Equals(download.MimeType,"application/pdf",StringComparison.OrdinalIgnoreCase))return;
+                var deferral=e.GetDeferral();
+                BeginInvoke((Action)(()=>{
+                    try {
+                        string target;
+#if SELFTEST
+                        target=Path.GetFullPath("../native-copy-"+Guid.NewGuid().ToString("N")+".pdf");
+                        File.AppendAllText("../native.log"," "+Path.GetFileName(target));
+#else
+                        using(var picker=new SaveFileDialog()) {
+                            picker.Title="Save PDF with notes as a new file";
+                            picker.Filter="PDF document (*.pdf)|*.pdf";
+                            picker.DefaultExt="pdf";
+                            picker.RestoreDirectory=true;
+                            picker.OverwritePrompt=false;
+                            picker.FileName=Path.GetFileName(e.ResultFilePath);
+                            while(true) {
+                                if(picker.ShowDialog(this)!=DialogResult.OK)return;
+                                target=picker.FileName;
+                                if(target.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase) && !File.Exists(target))break;
+                                MessageBox.Show(this,"Choose a new PDF filename. Existing files are kept unchanged.","Save PDF with notes");
+                            }
+                        }
+#endif
+                        e.ResultFilePath=target;
+                        download.StateChanged+=(sender2,evt)=>{
+                            if(IsDisposed||Disposing)return;
+                            if(download.State==CoreWebView2DownloadState.Completed)w.PostWebMessageAsString("pdfsaved");
+                            if(download.State==CoreWebView2DownloadState.Interrupted)w.PostWebMessageAsString("pdferror");
+                        };
+                        e.Handled=true;
+                        e.Cancel=false;
+                    } catch(Exception){e.Cancel=true;w.PostWebMessageAsString("pdferror");}
+                    finally{deferral.Complete();}
+                }));
+            };
             w.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
             w.DocumentTitleChanged+=(s,e)=>{Text=w.DocumentTitle;};
             bool started=false;
@@ -188,6 +227,9 @@ internal sealed class Luma : Form
         await w.ExecuteScriptAsync("document.querySelector('.page[data-page-number=\"2\"] .lineNo[data-line=\"16\"]')?.click();");
         await Task.Delay(250);
         File.AppendAllText("../native.log",await w.ExecuteScriptAsync("JSON.stringify([document.getElementById('notePage').textContent, document.getElementById('noteEditor').hidden, document.getElementById('page').value,document.querySelector('.mode[aria-pressed=true]').id, document.querySelectorAll('.textLayer span').length])"));
+        await w.ExecuteScriptAsync("const b=document.getElementById('noteBody'); b.value='Native test note'; b.dispatchEvent(new Event('input')); document.getElementById('saveNote').click(); document.getElementById('savePdf').click();");
+        await Task.Delay(3500);
+        File.AppendAllText("../native.log",await w.ExecuteScriptAsync("document.getElementById('message').textContent"));
         Close();
     }
 #endif

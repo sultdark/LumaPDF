@@ -1,6 +1,7 @@
 import * as pdf from './pdfjs/build/pdf.min.mjs';
 import {EventBus,PDFViewer,PDFFindController,PDFLinkService,FindState} from './pdfjs/web/pdf_viewer.mjs';
 import {choose,compare,panel} from './modes.js';
+import {unpackNotes} from './pdf-notes.js';
 import {setupNotes} from './notes.js';
 const $=id=>document.getElementById(id);
 const container=$('container');
@@ -97,8 +98,10 @@ async function openPdf(name,getBytes){
     if(bytes.length<5||!new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))throw Error('Invalid PDF');
     const key=await notebook.identify(bytes);
     if(ticket!==generation)return;
+    const unpacked=await unpackNotes(bytes);
+    if(ticket!==generation)return;
     task=pending=pdf.getDocument({
-      data:bytes,standardFontDataUrl:url('pdfjs/standard_fonts/'),cMapUrl:url('pdfjs/cmaps/'),cMapPacked:true,
+      data:unpacked.bytes,standardFontDataUrl:url('pdfjs/standard_fonts/'),cMapUrl:url('pdfjs/cmaps/'),cMapPacked:true,
       wasmUrl:url('pdfjs/wasm/'),iccUrl:url('pdfjs/iccs/'),enableXfa:false,isEvalSupported:false
     });
     task.onPassword=(fn,reason)=>{if(ticket===generation)password(fn,reason)};
@@ -111,7 +114,7 @@ async function openPdf(name,getBytes){
     if(old)old.destroy().catch(()=>{});
     documentTask=task;pending=null;
     $('filename').textContent=name;$('filename').title=name;document.title=name+' – Luma PDF by Sult';
-    notebook.load(name,key,doc);
+    notebook.load(name,key,doc,unpacked.notes);
     links.setDocument(doc);viewer.setDocument(doc);
     if(innerWidth<=800)panel(false);
   }catch(err){
