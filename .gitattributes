@@ -1,9 +1,0 @@
-* text=auto
-*.cs text eol=lf
-*.ps1 text eol=lf
-*.js text eol=lf
-*.css text eol=lf
-*.py text eol=lf
-*.png binary
-*.pdf binary
-*.ico binary
