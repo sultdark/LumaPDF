@@ -24,10 +24,13 @@ The build uses the 64-bit C# compiler included with .NET Framework. The project 
 | [Luma.cs](../Luma.cs) | Windows host, PDF launch arguments, clipboard and Markdown save dialog |
 | [reader.js](../LumaPDF/reader/reader.js) | PDF.js viewer, passwords, search, zoom, rotation and shortcuts |
 | [modes.js](../LumaPDF/reader/modes.js) | Color filtering, study notes, contrast calculation and display preferences |
+| [lines.js](../LumaPDF/reader/lines.js) | Group text runs into numbered lines and link them to selection offsets |
 | [notes.js](../LumaPDF/reader/notes.js) | Text selections, highlights, note storage and Markdown formatting |
 | [index.html](../LumaPDF/reader/index.html) | Local interface and content security policy |
 
 The viewer computes a SHA-256 digest of the PDF bytes to identify the local notebook. It stores quote text, page numbers and offsets separately from the PDF. If text is laid out again, the reader checks the saved text against the selection offsets. It only uses a fallback match when the passage occurs once on that page.
+
+Line numbers use the original PDF viewport, independent of the current zoom. The reader groups nearby baselines and looks for a repeated gap between columns. It processes visible pages and pages with saved notes on demand. A selected passage maps to the text runs it overlaps. Image-only pages support page notes. Complex layouts can require checking the quote alongside the reference.
 
 ## Test
 
@@ -40,9 +43,10 @@ python make_checks.py
 python -X utf8 test_ui.py
 python -X utf8 test_files.py
 python -X utf8 test_notes.py
+python -X utf8 test_lines.py
 ```
 
-The tests cover all seven modes, search across 50 pages, invalid documents, password retry and cancellation, selection highlights, notebook persistence, edits, Arabic and German text, and agreement between copied notes and the Markdown download.
+The tests cover the inline editor, two-column numbering, duplicate text, rotation, clicking a line, all seven modes, search across 50 pages, invalid documents, password retry and cancellation, selection highlights, notebook persistence, edits, Arabic and German text, and agreement between copied notes and the Markdown download.
 
 For the native Windows integration, open the executable with the included sample. Select text, save a note, copy it into a text editor, then save the Markdown file. Compare the quote and page number. Repeat after reopening the sample. The Chromium tests exercise the browser fallback for copying and downloading. The Windows build uses the system clipboard and Save As dialog.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Luma PDF</title>
+<title>Luma PDF by Sult</title>
 <link rel="stylesheet" href="pdfjs/web/pdf_viewer.css">
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="notes.css">
@@ -31,7 +31,7 @@
    <path fill="#f3bd80" d="M31 5a17 17 0 1 0 15 23A16 16 0 0 1 31 5M45 13l1.5 4.5L51 19l-4.5 1.5L45 25l-1.5-4.5L39 19l4.5-1.5zM54 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
    <path fill="#f7ecdc" d="M4 35q17 0 26 9v15q-10-9-26-9z"/><path fill="#f3bd80" d="M60 35q-17 0-26 9v15q10-9 26-9z"/>
   </svg>
-  <span>Luma <b>PDF</b></span>
+  <span>Luma <b>PDF</b><small>Created by Sult</small></span>
  </div>
  <button id="open" class="primary" title="Open a PDF (Ctrl + O)"><svg class="icon"><use href="#folder"/></svg>Open PDF</button>
  <input id="file" type="file" accept=".pdf,application/pdf" hidden>
@@ -108,26 +108,29 @@
   <div id="notesPane" hidden>
    <div class="row"><h1>My notes</h1><button id="hideNotes" title="Hide notes" aria-label="Hide notes"><svg class="icon"><use href="#close"/></svg></button></div>
    <button id="pageNote">+ Add page note</button>
-   <div id="noNotes"><h2>Select a passage</h2><p>Drag across the text, then click <b>Add note</b> or press <kbd>Ctrl + N</kbd>.</p><p>For charts and scanned pages, add a page note instead.</p></div>
+   <div id="noNotes"><h2>Select a passage</h2><p>Select text and type in the box below it, or click a line number. Press <kbd>Ctrl + Enter</kbd> to save.</p><p>For charts and scanned pages, add a page note instead.</p></div>
    <div id="noteList"></div>
    <div id="shareBox" hidden>
-    <button class="primary" id="copyAll">Copy for ChatGPT</button>
+    <button class="primary" id="copyAll">Copy all notes</button>
     <button id="exportNotes">Save notes as Markdown</button>
-    <p>Paste into a chat or attach the saved file. Only your notes, selected text, filename and page numbers are included.</p>
+    <p>Includes the filename, page and line references, selected passages and your notes.</p>
    </div>
    <p class="localHint">Notes stay on this PC. Export a copy to keep a backup.</p>
   </div>
  </aside>
 </div>
-<button id="quickNote" class="primary" hidden>＋ Add note <kbd>Ctrl + N</kbd></button>
-<dialog id="noteEditor" aria-labelledby="editTitle">
- <div class="top"><h2 id="editTitle">New note</h2><span id="notePage"></span></div>
- <blockquote id="selectedQuote" dir="auto"></blockquote>
- <label for="noteBody">Your note</label>
- <textarea id="noteBody" dir="auto" rows="4" placeholder="Ask a question, suggest an edit or flag a number to check…"></textarea>
- <p id="noteError" role="alert" hidden></p>
- <div class="actions"><button id="removeNote" hidden>Delete</button><button id="cancelNote">Cancel</button><button id="saveNote" class="primary" title="Save note (Ctrl + Enter)">Save note</button></div>
-</dialog>
+<div id="noteEditor" role="dialog" aria-label="Inline note" aria-describedby="notePage" hidden>
+ <div class="writing">
+  <textarea id="noteBody" dir="auto" rows="1" aria-label="Note" placeholder="Add a note…"></textarea>
+  <button id="cancelNote" title="Cancel (Esc)" aria-label="Cancel"><svg class="icon"><use href="#close"/></svg></button>
+ </div>
+ <div id="noteError" role="alert" hidden></div>
+ <div class="actions">
+  <span id="notePage"></span>
+  <button id="removeNote" hidden>Delete</button>
+  <button id="saveNote" class="primary" title="Save note (Ctrl + Enter)"><svg class="icon"><use href="#check"/></svg>Save</button>
+ </div>
+</div>
 <dialog id="details" aria-labelledby="modalHeading">
  <div class="top"><h2 id="modalHeading"></h2><button id="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
  <div id="detailsContent"></div>

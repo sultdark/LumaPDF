@@ -1,4 +1,4 @@
-LUMA PDF   /   Windows x64   /   1.1
+LUMA PDF   /   Windows x64   /   1.2   /   Created by Sult
 
 START READING
 
@@ -39,15 +39,18 @@ the page only, and the optional reading guide follows the mouse pointer.
 
 NOTES AND SHARING
 
-Select text and click Add note. Type a comment or question, then press
-Ctrl + Enter. The selection is highlighted. Open Notes to revisit a page,
-edit a note, copy one note or copy all notes for ChatGPT. Use Add page
-note for a diagram or scan. Save notes as Markdown creates a UTF-8 .md file.
-Paste the copied text into a chat or attach that file yourself.
+Each page numbers its text lines starting at 1. Select any passage or
+click a line number and type in the small box below the text. Click Save
+or press Ctrl + Enter. Clicking elsewhere saves a nonempty note. Press
+Esc or click the X to cancel. Use Add page note for a diagram or scan.
 
-The export contains the filename, PDF page numbers, selected quotations
-and your notes, plus a short request to review them in order. Review the
-contents before sharing. Only attach the source PDF if needed.
+Open Notes and click a page and line reference to return to the passage.
+Choose Edit to revise or delete a note. Copy one note or use Copy all
+notes. Save notes as Markdown creates a UTF-8 file with the filename,
+page and line numbers, quotes and notes. Check them before sharing.
+
+Line detection uses the positions of text in each PDF. Complex layouts
+may group text differently. Image-only pages have no selectable lines.
 
 Notes are stored as plain text in the local WebView2 profile, separate
 from the original PDF. Identical copies share notes, even if renamed.
@@ -96,5 +99,5 @@ Its license is in reader\pdfjs\LICENSE. Resource licenses accompany the
 fonts, color profiles, character maps and WebAssembly modules.
 Microsoft WebView2 SDK 1.0.4402.50. See the licenses directory.
 The reader interface is in reader\index.html, reader\reader.css,
-reader\reader.js and reader\modes.js. Windows host source and a rebuild
+reader\reader.js, reader\modes.js, reader\lines.js and reader\notes.js. Windows host source and a rebuild
 script are in source. No build is needed for ordinary use.

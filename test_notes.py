@@ -37,17 +37,28 @@ with sync_playwright() as pw:
         p.mouse.down()
         p.mouse.move(end['x']+end['width']-1,end['y']+end['height']*.48,steps=12)
         p.mouse.up()
-        expect(e('quickNote')).to_be_visible(timeout=5000)
+        expect(e('noteBody')).to_be_visible(timeout=5000)
         print('Selection',p.evaluate('getSelection().toString()'))
+    p.wait_for_selector('.lineNo')
     snap('cream')
     e('mode4').click();snap('charcoal')
     e('mode2').click()
     e('percent').click()
+    e('container').evaluate('(c)=>c.scrollTop=235')
     select('Compare 0.018 with 0.081.')
+    print('Line label',e('notePage').text_content())
+    expect(e('notePage')).to_contain_text('Line')
+    assert not p.locator('dialog[open]').count()
+    print('popup',e('noteEditor').bounding_box(),p.evaluate('getSelection().getRangeAt(0).getBoundingClientRect().toJSON()'))
+    assert p.evaluate('''() => {const a=getSelection().getRangeAt(0).getBoundingClientRect(),b=document.querySelector('#noteEditor').getBoundingClientRect();return b.width<340 && b.height<100 && b.top>=a.bottom && b.top<a.bottom+20}''')
     snap('select')
-    e('quickNote').click()
+    p.keyboard.press('Control+c')
+    assert p.evaluate('navigator.clipboard.readText()').strip()=='Compare 0.018 with 0.081.'
+    p.keyboard.type('Test')
+    expect(e('noteBody')).to_have_value('Test')
+    e('noteBody').click()
     expect(e('noteEditor')).to_be_visible()
-    question='How much larger is the second value? Show the calculation and explain why the decimal matters.'
+    question='Check the decimal place against the original table.'
     e('noteBody').fill(question)
     snap('editor')
     e('noteBody').press('Control+Enter')
@@ -62,7 +73,7 @@ with sync_playwright() as pw:
     select('The weekday peak','MW on the weekend.')
     p.keyboard.press('Control+n')
     expect(e('noteEditor')).to_be_visible()
-    question2='Check both peaks against the chart. What is the percentage difference relative to the weekend?'
+    question2='Compare these two peaks with the chart before citing the figures.'
     e('noteBody').fill(question2)
     e('saveNote').click()
     expect(e('noteCount')).to_have_text('2')
@@ -73,6 +84,7 @@ with sync_playwright() as pw:
     clip=p.evaluate('navigator.clipboard.readText()')
     print(clip)
     assert 'Welcome.pdf' in clip and 'Page 1' in clip and 'Page 2' in clip and question in clip and question2 in clip
+    assert 'Page 1 · Line' in clip and 'Page 2 · Line' in clip and 'by Sult' in clip
     assert '81' in clip and '0.018' in clip and '0.081' in clip
     assert 'Select a line of text' not in clip
     with p.expect_download() as exported:e('exportNotes').click()

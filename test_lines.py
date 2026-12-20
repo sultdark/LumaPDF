@@ -1,0 +1,97 @@
+"""Exercise the local reader in an isolated Chromium test profile using sample PDFs."""
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import functools,re
+root=Path(__file__).parent.resolve()
+class Static(SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+    extensions_map={'.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm'}
+svr=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Static,directory=str(root/'LumaPDF'/'reader')))
+Thread(target=svr.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    b=pw.chromium.launch(headless=True)
+    ctx=b.new_context(viewport={'width':1270,'height':865},permissions=['clipboard-read','clipboard-write'])
+    p=ctx.new_page()
+    p.set_default_timeout(10000)
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('console',lambda msg:print(msg.type,msg.text[:320]) if msg.type!='debug' else None)
+    p.on('request',lambda r:errors.append(r.url[:100]) if r.url.startswith('http') and not r.url.startswith('http://127.0.0.1:') else None)
+    p.goto('http://127.0.0.1:'+str(svr.server_port)+'/index.html')
+    p.wait_for_selector('.page[data-loaded] .textLayer span')
+    e=lambda id:p.locator('#'+id)
+    def load(name):
+        e('file').set_input_files(str(root/name))
+        expect(e('filename')).to_have_text(name)
+        p.wait_for_selector('.lineNo')
+    def nums(page):
+        return p.locator(f'[data-page-number="{page}"] .lineNo')
+    def line(page,num):
+        return p.locator(f'[data-page-number="{page}"] .lineNo[data-line="{num}"]')
+    load('columns.pdf')
+    e('fit').click()
+    expect(nums(1)).to_have_count(21)
+    expect(line(1,2)).to_have_attribute('data-edge','left')
+    expect(line(1,12)).to_have_attribute('data-edge','right')
+    line(1,13).click()
+    expect(e('notePage')).to_have_text('Page 1 · Line 13')
+    expect(e('noteBody')).to_be_focused()
+    e('noteBody').fill('Review the second observation.')
+    e('saveNote').click()
+    expect(p.locator('.loc')).to_have_text('Page 1 · Line 13')
+    expect(p.locator('.entry blockquote')).to_have_text('Right column, observation 2.')
+    for button in ['plus','minus','width','fit']:
+        e(button).click()
+        p.wait_for_timeout(300)
+        expect(nums(1)).to_have_count(21)
+        expect(line(1,13)).to_have_class(re.compile('noted'))
+    for edge in ['bottom','left','top','right']:
+        e('rotate').click()
+        expect(line(1,13)).to_have_attribute('data-edge',edge)
+        expect(nums(1)).to_have_count(21)
+    e('next').click()
+    expect(nums(2)).to_have_count(4)
+    line(2,2).click()
+    expect(e('notePage')).to_have_text('Page 2 · Line 2')
+    e('noteBody').fill('Keep the second instance.')
+    e('noteBody').press('Control+Enter')
+    expect(p.locator('.loc').last).to_have_text('Page 2 · Line 2')
+    expect(p.locator('.entry blockquote').last).to_have_text('Repeated text')
+    line(2,3).click()
+    e('noteBody').fill('Cancel me')
+    p.keyboard.press('Escape')
+    expect(e('noteEditor')).to_be_hidden()
+    expect(e('noteCount')).to_have_text('2')
+    line(2,4).click()
+    expect(e('notePage')).to_have_text('Page 2 · Line 4')
+    assert e('noteEditor').bounding_box()['y']>line(2,4).bounding_box()['y']
+    e('noteBody').fill('Save when I click outside')
+    e('filename').click()
+    expect(e('noteCount')).to_have_text('3')
+    e('next').click()
+    expect(e('page')).to_have_value('3')
+    expect(nums(3)).to_have_count(0)
+    e('pageNote').click()
+    expect(e('notePage')).to_have_text('Page 3')
+    e('cancelNote').click()
+    load('long.pdf')
+    e('page').fill('49')
+    e('page').press('Enter')
+    expect(nums(49)).to_have_count(3)
+    line(49,3).click()
+    e('noteBody').fill('Rare word')
+    e('saveNote').click()
+    expect(p.locator('.entry blockquote')).to_have_text('ZEBRA')
+    expect(p.locator('.loc')).to_have_text('Page 49 · Line 3')
+    e('page').fill('1')
+    e('page').press('Enter')
+    expect(nums(1)).to_have_count(2)
+    p.locator('.loc').click()
+    expect(e('page')).to_have_value('49')
+    expect(line(49,3)).to_have_class(re.compile('noted'))
+    assert not errors,errors
+    print('PASS two columns, line clicks, zoom, rotation, duplicate phrases, bottom edge, cancel, autosave, no text and long PDFs')
+    b.close()
+svr.shutdown()

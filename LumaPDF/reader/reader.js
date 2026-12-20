@@ -43,7 +43,12 @@ function scale(v){
   const page=viewer.currentPageNumber;
   mode=typeof v==='string'?v:'manual';
   if(mode==='manual')viewer.currentScale=Math.min(5,Math.max(.15,v));
-  else viewer.currentScaleValue=mode;
+  else{
+    const pv=viewer.getPageView(page-1);
+    const w=Math.max(.1,(container.clientWidth-76)*pv.scale/pv.width);
+    const h=Math.max(.1,(container.clientHeight-(viewer.pagesRotation%180?70:32))*pv.scale/pv.height);
+    viewer.currentScale=mode==='page-width'?w:mode==='page-fit'?Math.min(w,h):Math.min(1.25,w,pv.width>pv.height?h:Infinity);
+  }
   if(mode==='page-fit')viewer.currentPageNumber=page;
   display();
 }
@@ -79,6 +84,7 @@ $('sendPass').onclick=sendPass;$('cancelPass').onclick=cancelPass;
 $('locked').oncancel=e=>{e.preventDefault();cancelPass()};
 $('password').onkeydown=e=>{if(e.key==='Enter')sendPass()};
 async function openPdf(name,getBytes){
+  if(!notebook.finish())return;
   const ticket=++generation;
   if($('locked').open)cancelPass();
   if(pending){pending.destroy().catch(()=>{});pending=null}
@@ -101,11 +107,11 @@ async function openPdf(name,getBytes){
     if(ticket!==generation){await task.destroy();return}
     const old=documentTask;
     closeSearch();$('query').value='';ready=false;
-    viewer.setDocument(null);links.setDocument(null);
+    $('viewer').classList.remove('sideways');viewer.setDocument(null);links.setDocument(null);
     if(old)old.destroy().catch(()=>{});
     documentTask=task;pending=null;
-    $('filename').textContent=name;$('filename').title=name;document.title=name+' – Luma PDF';
-    notebook.load(name,key,doc.numPages);
+    $('filename').textContent=name;$('filename').title=name;document.title=name+' – Luma PDF by Sult';
+    notebook.load(name,key,doc);
     links.setDocument(doc);viewer.setDocument(doc);
     if(innerWidth<=800)panel(false);
   }catch(err){
@@ -143,7 +149,8 @@ $('page').onchange=e=>jump(parseInt(e.target.value,10));
 $('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){display();e.target.blur()}};
 $('minus').onclick=()=>zoom(-1);$('plus').onclick=()=>zoom(1);$('percent').onclick=()=>scale(1);
 $('width').onclick=()=>scale('page-width');$('fit').onclick=()=>scale('page-fit');
-$('rotate').onclick=()=>{if(ready){viewer.pagesRotation=(viewer.pagesRotation+90)%360;if(mode!=='manual')scale(mode)}};
+$('rotate').onclick=()=>{if(ready){viewer.pagesRotation=(viewer.pagesRotation+90)%360;
+  $('viewer').classList.toggle('sideways',!!(viewer.pagesRotation%180));if(mode!=='manual')scale(mode)}};
 container.addEventListener('wheel',e=>{
   if(e.ctrlKey){e.preventDefault();if(e.deltaY)zoom(e.deltaY<0?1:-1)}
 },{passive:false});
@@ -182,7 +189,7 @@ function focusMode(){
 }
 $('exitFocus').onclick=$('focus').onclick=focusMode;
 window.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||e.altKey||e.isComposing)return;
+  if(e.defaultPrevented||!$('noteEditor').hidden||document.querySelector('dialog[open]')||e.altKey||e.isComposing)return;
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
   if(ctrl&&k==='o')$('file').click();
   else if(ctrl&&k==='n'){if(e.shiftKey)$('notesBtn').click();else notebook.add()}

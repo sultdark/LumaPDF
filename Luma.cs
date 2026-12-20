@@ -8,9 +8,11 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Luma PDF")]
+[assembly: AssemblyCompany("Sult")]
+[assembly: AssemblyCopyright("Created by Sult")]
 [assembly: AssemblyProduct("Luma PDF")]
-[assembly: AssemblyDescription("An offline desktop PDF reader with reading color presets")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyDescription("Offline PDF reader with numbered lines and inline notes by Sult")]
+[assembly: AssemblyVersion("1.2.0.0")]
 internal sealed class Luma : Form
 {
     const string Home = "https://luma.example/";
@@ -28,7 +30,7 @@ internal sealed class Luma : Form
     }
     Luma(string[] args)
     {
-        Text = "Luma PDF";
+        Text = "Luma PDF by Sult";
         BackColor = Color.FromArgb(23,28,32);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
@@ -183,7 +185,9 @@ internal sealed class Luma : Form
         await w.ExecuteScriptAsync("document.getElementById('mode4').click(); document.getElementById('fit').click(); document.getElementById('next').click();");
         await Task.Delay(1100);
         using(var outFile=File.Create("../native-night.png")) await w.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,outFile);
-        File.AppendAllText("../native.log",await w.ExecuteScriptAsync("JSON.stringify([document.getElementById('page').value,document.querySelector('.mode[aria-pressed=true]').id, document.querySelectorAll('.textLayer span').length])"));
+        await w.ExecuteScriptAsync("document.querySelector('.page[data-page-number=\"2\"] .lineNo[data-line=\"16\"]')?.click();");
+        await Task.Delay(250);
+        File.AppendAllText("../native.log",await w.ExecuteScriptAsync("JSON.stringify([document.getElementById('notePage').textContent, document.getElementById('noteEditor').hidden, document.getElementById('page').value,document.querySelector('.mode[aria-pressed=true]').id, document.querySelectorAll('.textLayer span').length])"));
         Close();
     }
 #endif

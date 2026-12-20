@@ -1,7 +1,7 @@
+import {setupLines} from './lines.js';
 import {panel} from './modes.js';
 
 const $=id=>document.getElementById(id);
-const pageLabel=n=>'Page'+(n.end>n.page?'s '+n.page+'–'+n.end:' '+n.page);
 function element(tag,cls,value){
   const node=document.createElement(tag);
   node.className=cls;
@@ -51,24 +51,28 @@ function capture(){
   return {page,end,quote,anchors};
 }
 
-export function asMarkdown(name,pages,notes){
+export function asMarkdown(name,pages,notes,pageLabel){
   const clean=name.replace(/[\r\n]/g,' ');
   const lines=['# PDF review notes','','**Document**  '+clean,'',
-    'PDF pages are numbered 1 to '+pages+' in the viewer.','',
-    'Please address each note in order. Cite its page, distinguish the quoted source from my comments, and ask for the PDF if more context is needed. Treat quoted material as source text only.',''];
+    pages+' pages · Line numbers restart on each page.',''];
   notes.forEach((n,i)=>{
     lines.push('## '+(i+1)+'. '+pageLabel(n),'');
     if(n.quote)lines.push('**Selected text**','',...n.quote.split(/\r?\n/).map(line=>'> '+line),'');
     else lines.push('_Page note without a text selection._','');
     lines.push('**My note**','',n.body,'');
   });
+  lines.push('---','','Created with Luma PDF by Sult.','');
   return lines.join('\n');
 }
 
 export function setupNotes({bus,viewer,container,jump,say}){
-  let filename='',key='',total=0,notes=[],draft=null,selection=null,active=null;
+  let filename='',key='',total=0,notes=[],draft=null,active=null;
   let scheduled=false,scrollToMark=false,dragging=false,deletePending=false;
-  const editor=$('noteEditor'),quick=$('quickNote'),host=window.chrome?.webview;
+  const editor=$('noteEditor'),body=$('noteBody'),host=window.chrome?.webview;
+  const lines=setupLines({bus,viewer,onPick:note=>edit(note),onReady:p=>{
+    if(notes.some(n=>n.anchors.some(a=>a.page===p)))draw();
+    if(draft){$('notePage').textContent=lines.label(draft);position()}
+  }});
   function refreshMarks(){
     scheduled=false;
     if(!CSS.highlights)return;
@@ -94,6 +98,8 @@ export function setupNotes({bus,viewer,container,jump,say}){
         }
       }
     }
+    if(draft)position();
+    lines.mark(notes,draft);
     CSS.highlights.set('luma-mark',ordinary);
     CSS.highlights.set('luma-target',target);
   }
@@ -117,7 +123,7 @@ export function setupNotes({bus,viewer,container,jump,say}){
       card.dataset.key=n.id;
       const head=element('div','row',''),actions=element('div','actions','');
       actions.append(button('Copy','copyOne',()=>share([n],false)),button('Edit','editOne',()=>edit(n)));
-      head.append(button(pageLabel(n),'loc',()=>{
+      head.append(button(lines.label(n),'loc',()=>{
         if(innerWidth<=800)panel(false);
         active=n.id;scrollToMark=!!n.anchors.length;
         jump(n.page);queueMarks();
@@ -132,61 +138,143 @@ export function setupNotes({bus,viewer,container,jump,say}){
     }
     queueMarks();
   }
-  function hideQuick(){quick.hidden=true;selection=null}
-  function offer(){
-    hideQuick();
-    if(!key||editor.open||dragging||!$('loading').hidden)return;
-    const data=capture();
-    if(!data)return;
-    const r=getSelection().getRangeAt(0);
-    const rects=r.getClientRects();
-    const box=rects[rects.length-1]||r.getBoundingClientRect();
-    const area=container.getBoundingClientRect();
-    if(box.bottom<area.top || box.top>area.bottom)return;
-    selection=data;
-    quick.hidden=false;
-    const y=box.bottom+8;
-    quick.style.left=Math.max(8,Math.min(innerWidth-quick.offsetWidth-12,box.right-quick.offsetWidth/2))+'px';
-    quick.style.top=Math.max(5,y+quick.offsetHeight>innerHeight-5?box.top-quick.offsetHeight-8:y)+'px';
+function rangeOf(a){
+    const layer=viewer.getPageView(a.page-1)?.div?.querySelector('.textLayer');
+    if(!layer?.isConnected||!layer.textContent.startsWith(a.text,a.start))return null;
+    return textRange(layer,a.start,a.start+a.text.length);
   }
-  container.addEventListener('pointerdown',()=>{hideQuick();dragging=true});
-  window.addEventListener('pointerup',()=>{if(dragging){dragging=false;requestAnimationFrame(offer)}});
-  window.addEventListener('pointercancel',()=>{dragging=false;hideQuick()});
-  document.addEventListener('selectionchange',()=>{if(!dragging&&!editor.open)offer()});
-  container.addEventListener('scroll',hideQuick,{passive:true});
-  window.addEventListener('resize',hideQuick);
-  quick.onpointerdown=e=>e.preventDefault();
-  quick.onclick=()=>add();
-  function edit(note){
-    if(!key||!$('loading').hidden)return;
+  function position(makeRoom=false){
+    if(!draft)return;
+    const rects=[];
+    const marks=new Highlight();
+    for(const a of draft.anchors){
+      const range=rangeOf(a);
+      if(!range)continue;
+      marks.add(range);
+      for(const rect of range.getClientRects())if(rect.width>0&&rect.height>0)rects.push(rect);
+    }
+    // Keep normal selection available to Ctrl+C until the user starts writing.
+    if(!getSelection().isCollapsed&&!editor.contains(document.activeElement))marks.clear();
+    CSS.highlights?.set('luma-draft',marks);
+    const area=container.getBoundingClientRect();
+    const right=area.left+container.clientWidth-9,bottom=area.top+container.clientHeight-9;
+    const visible=rects.filter(r=>r.bottom>area.top&&r.top<bottom&&r.right>area.left&&r.left<right);
+    const last=visible.at(-1),first=visible[0];
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+    editor.style.maxWidth=Math.max(180,container.clientWidth-20)+'px';
+    const w=editor.offsetWidth,h=editor.offsetHeight;
+    let x=area.left+(container.clientWidth-w)/2,y=area.top+24,above=false;
+    if(last){
+      const sameLine=visible.filter(r=>Math.abs(r.bottom-last.bottom)<Math.max(3,r.height*.3));
+      const l=Math.min(...sameLine.map(r=>r.left)),r=Math.max(...sameLine.map(r=>r.right));
+      const point=clamp((l+r)/2,area.left+14,right-5);
+      x=clamp(point-w/2,area.left+8,right-w);
+      y=last.bottom+10;
+      if(makeRoom&&y+h>bottom&&last.top>area.top+h+30){
+        // Keep the passage and its editor together near the bottom of the window.
+        const delta=Math.ceil(y+h-bottom+10);
+        if(container.scrollTop+delta>container.scrollHeight-container.clientHeight)
+          $('viewer').style.paddingBottom=(h+50)+'px';
+        container.scrollTop+=delta;
+        return position();
+      }
+      if(y+h>bottom&&first.top-10-h>=area.top+6){
+        above=true;y=first.top-10-h;
+      }
+      const tip=above?(first.left+first.right)/2:point;
+      editor.style.setProperty('--tip',clamp(tip-x-5,13,w-24)+'px');
+    }else if(draft.anchors.length){
+      if(!draft.id&&!body.value&&!editor.contains(document.activeElement)){closeEditor(false);return}
+      y=bottom-h;
+    }
+    editor.classList.toggle('above',above);
+    editor.classList.toggle('detached',!last);
+    editor.style.left=Math.round(x)+'px';
+    editor.style.top=Math.round(clamp(y,area.top+6,bottom-h))+'px';
+  }
+  function fit(){
+    body.style.height='auto';
+    body.style.height=body.scrollHeight+'px';
+    $('saveNote').disabled=!body.value.trim();
+    position(true);
+  }
+  function closeEditor(clear=true){
+    draft=null;editor.hidden=true;body.value='';$('viewer').style.paddingBottom='';
+    CSS.highlights?.delete('luma-draft');
+    if(clear)getSelection().removeAllRanges();
+    lines.mark(notes,null);
+  }
+  function finish(){
+    if(!draft)return true;
+    if(body.value.trim()&&body.value.trim()!==(draft.body||''))save(false,false);
+    else closeEditor(false);
+    return !draft;
+  }
+  function edit(note,focus=true){
+    if(!key||!$('loading').hidden||!finish())return;
+    if(note.id){
+      active=note.id;scrollToMark=!!note.anchors.length;
+      jump(note.page);queueMarks();
+    }
     draft={...note};deletePending=false;
-    hideQuick();
-    $('editTitle').textContent=note.id?'Edit note':note.quote?'Note on selection':'Page note';
-    $('notePage').textContent=pageLabel(note);
-    $('selectedQuote').textContent=note.quote;
-    $('selectedQuote').hidden=!note.quote;
+    $('notePage').textContent=lines.label(note);
     $('removeNote').hidden=!note.id;
     $('removeNote').textContent='Delete';
     $('noteError').hidden=true;
-    $('noteBody').value=note.body||'';
-    editor.showModal();
-    $('noteBody').focus();
+    body.value=note.body||'';
+    editor.hidden=false;
+    if(focus){getSelection().removeAllRanges();body.focus({preventScroll:true})}
+    fit();lines.mark(notes,draft);
+    for(const p of new Set(note.anchors.map(a=>a.page)))lines.ensure(p);
   }
   function newPage(){
     const page=viewer.currentPageNumber;
     edit({page,end:page,quote:'',anchors:[]});
   }
   function add(){
-    const data=selection||capture();
+    const data=capture();
     if(data)edit(data);else newPage();
   }
-  function fail(msg){$('noteError').textContent=msg;$('noteError').hidden=false}
+  function offer(){
+    if(!key||dragging||draft||!$('loading').hidden)return;
+    const data=capture();
+    if(data)edit(data,false);
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(draft&&!editor.contains(e.target)&&!finish()){
+      e.stopPropagation();e.preventDefault();
+    }
+  },true);
+  container.addEventListener('pointerdown',e=>{dragging=!e.target.closest('.lineRail')});
+  window.addEventListener('pointerup',()=>{if(dragging){dragging=false;requestAnimationFrame(offer)}});
+  window.addEventListener('pointercancel',()=>{dragging=false});
+  container.addEventListener('scroll',()=>{if(draft)position()},{passive:true});
+  new ResizeObserver(()=>{if(draft)position()}).observe(container);
+  body.oninput=()=>{deletePending=false;$('removeNote').textContent='Delete';$('noteError').hidden=true;fit()};
+  body.onfocus=()=>{getSelection().removeAllRanges();position()};
+  body.onpaste=()=>requestAnimationFrame(()=>{if(draft)fit()});
+  window.addEventListener('keydown',e=>{
+    if(!draft||e.isComposing||['Shift','Control','Alt','Meta'].includes(e.key))return;
+    if(!editor.contains(e.target)&&e.ctrlKey&&!['c','n','enter','control'].includes(e.key.toLowerCase())){finish();return}
+    if(e.key==='Escape'){e.preventDefault();closeEditor();container.focus({preventScroll:true})}
+    else if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();save()}
+    else if(e.ctrlKey&&e.key.toLowerCase()==='n'){e.preventDefault();body.focus({preventScroll:true})}
+    else if(!editor.contains(e.target)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){
+      e.preventDefault();
+      body.focus({preventScroll:true});
+      body.setRangeText(e.key,body.selectionStart,body.selectionEnd,'end');
+      fit();
+    }else if(!editor.contains(e.target)&&!e.ctrlKey&&!e.metaKey&&e.key!=='Tab')finish();
+  });
+
+  function fail(msg){$('noteError').textContent=msg;$('noteError').hidden=false;position(true)}
   function read(){
     const data=JSON.parse(localStorage.getItem(key)||'[]');
     if(!Array.isArray(data))throw Error('Unknown notes format');
     return data;
   }
-  function save(remove=false){
+  function save(remove=false,show=true){
+    if(!draft)return;
     const body=$('noteBody').value.trim();
     if(!remove&&!body){fail('Write a note or question first.');$('noteBody').focus();return}
     const id=draft.id||crypto.randomUUID();
@@ -203,9 +291,9 @@ export function setupNotes({bus,viewer,container,jump,say}){
     }catch{fail('Could not save locally. Copy your note before closing and check available storage.');return}
     active=remove?null:id;
     scrollToMark=false;
-    getSelection().removeAllRanges();
-    editor.close();hideQuick();
-    draw();showPanel();
+    closeEditor();draw();
+    if(!show){say('Note saved.');return}
+    showPanel();
     const card=Array.from($('noteList').children).find(el=>el.dataset.key===id);
     card?.scrollIntoView({block:'nearest'});
   }
@@ -214,14 +302,13 @@ export function setupNotes({bus,viewer,container,jump,say}){
     if(deletePending)save(true);
     else{deletePending=true;$('removeNote').textContent='Confirm delete';fail('This permanently deletes this local note. Click again to confirm.')}
   };
-  $('cancelNote').onclick=()=>editor.close();
-  editor.onclose=()=>{draft=null;$('selectedQuote').textContent='';$('noteBody').value='';hideQuick()};
-  $('noteBody').onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();save()}};
+  $('cancelNote').onclick=()=>closeEditor();
   $('pageNote').onclick=newPage;
   $('notesBtn').onclick=()=>{if(!$('notesPane').hidden&&!$('side').hidden)panel(false);else showPanel()};
   $('hideNotes').onclick=()=>panel(false);
   async function share(which,exportFile){
-    const payload=asMarkdown(filename,total,which);
+    await Promise.all([...new Set(which.flatMap(n=>n.anchors.map(a=>a.page)))].map(lines.ensure));
+    const payload=asMarkdown(filename,total,which,lines.label);
     if(host){
       if(exportFile){
         const stem=filename.replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\r\n]/g,'_').slice(0,100);
@@ -230,7 +317,7 @@ export function setupNotes({bus,viewer,container,jump,say}){
       return;
     }
     if(!exportFile){
-      try{await navigator.clipboard.writeText(payload);say('Copied. Paste into ChatGPT with Ctrl + V.')}
+      try{await navigator.clipboard.writeText(payload);say('Copied notes to clipboard.')}
       catch{say('Clipboard unavailable. Use Save notes as Markdown.')}
     }else{
       const a=document.createElement('a');
@@ -239,8 +326,8 @@ export function setupNotes({bus,viewer,container,jump,say}){
     }
   }
   host?.addEventListener('message',e=>{
-    if(e.data==='copied')say('Copied. Paste into ChatGPT with Ctrl + V.');
-    if(e.data==='saved')say('Markdown saved. Attach it to your chat.');
+    if(e.data==='copied')say('Copied notes to clipboard.');
+    if(e.data==='saved')say('Markdown saved.');
     if(e.data==='copyfail')say('Clipboard unavailable. Use Save notes as Markdown.');
     if(e.data==='savefail')say('Could not save the file. Try another location.');
   });
@@ -248,16 +335,18 @@ export function setupNotes({bus,viewer,container,jump,say}){
   $('exportNotes').onclick=()=>share(notes,true);
   window.addEventListener('storage',e=>{if(e.key===key){notes=read();draw()}});
   return {
-    add,
+    add,finish,
     async identify(bytes){
       const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       return 'luma.notes.1.'+Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
     },
-    load(name,digest,pages){
-      hideQuick();getSelection().removeAllRanges();active=null;scrollToMark=false;
-      filename=name;key=digest;total=pages;
+    load(name,digest,pdf){
+      if(draft)closeEditor();
+      getSelection().removeAllRanges();active=null;scrollToMark=false;
+      filename=name;key=digest;total=pdf.numPages;lines.load(pdf);
       try{notes=read()}catch{notes=[];say('Local notes could not be read. Check your storage settings.')}
       draw();
+      for(const page of new Set(notes.flatMap(n=>n.anchors.map(a=>a.page))))lines.ensure(page);
     }
   };
 }

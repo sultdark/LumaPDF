@@ -1,52 +1,54 @@
 <div align="center">
   <img src="docs/icon.png" width="82" height="82" alt="Luma PDF moon and book logo">
   <h1>Luma PDF</h1>
-  <p><strong>Read papers after dark. Keep every question next to the passage that prompted it.</strong></p>
+  <p><strong>Read comfortably after dark. Write notes directly beneath the words you select.</strong></p>
+  <p>Created by <strong>Sult</strong></p>
   <p>Windows 10 &amp; 11 · x64 · Works offline · No account or subscription</p>
-  <p><a href="https://github.com/sultdark/LumaPDF/raw/826abb06acece479af67a158c05455a15d5da334/LumaPDF-1.1.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
+  <p><a href="https://github.com/sultdark/LumaPDF/raw/be737eced501b7b61955a1bbcfe08a79151858d4/LumaPDF-1.2.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
 </div>
 
-![Luma PDF in Charcoal mode with two highlights listed by page and a Copy for ChatGPT button](docs/notebook.png)
+![A small note editor directly below a highlighted number on page 1, line 8](docs/editor.png)
 
-Luma PDF started with a problem that comes up halfway through a research paper. A bright page feels uncomfortable at night, but a dark filter can change the meaning of a color-coded chart. Choose a reading mode for the text. When you reach a figure, press <kbd>0</kbd> to see its original colors. Press it again to keep reading.
+Luma PDF is a Windows reader for books, articles and research papers. Open a PDF, choose a comfortable color pair and select any passage to start writing. Each note remembers the page, the line numbers and the exact words you selected.
 
-If a number looks wrong, select it and write a question. Luma keeps the quote and page number with your note. You can later copy a single question or export the whole review without changing the PDF.
+When a chart relies on color, press <kbd>0</kbd> to see the original page. Press it again to return to your reading mode.
 
 ## Get started
 
-1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/826abb06acece479af67a158c05455a15d5da334/LumaPDF-1.1.0-Windows-x64.zip) and choose **Extract All**.
+1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/be737eced501b7b61955a1bbcfe08a79151858d4/LumaPDF-1.2.0-Windows-x64.zip) and choose **Extract All**.
 2. Open the extracted folder and double-click **LumaPDF.exe**. Keep the adjacent files and folders together.
 3. Try the sample paper, drag in a PDF, or press <kbd>Ctrl</kbd> + <kbd>O</kbd>. You can also choose Luma PDF from Windows **Open with**.
 
-The portable build requires .NET Framework 4.8 and a current [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned. The [release page](https://github.com/sultdark/LumaPDF/releases/tag/v1.1.0) lists the SHA-256 checksum for the Windows ZIP.
+The portable build requires .NET Framework 4.8 and a current [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned. The [release page](https://github.com/sultdark/LumaPDF/releases/tag/v1.2.0) lists the SHA-256 checksum for the Windows ZIP.
 
 ## Take notes and share them
 
-| 1 · Select the exact words | 2 · Write the question |
-|:---:|:---:|
-| [![Selected numbers beside the Add note button](docs/select.png)](docs/select.png) | [![Note editor with the selection, page number and a question](docs/editor.png)](docs/editor.png) |
+### Select a few words or click a line number
 
-Select a passage and click **Add note**. Type your question and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. The passage stays highlighted. For a graph, equation or scanned page, use **Notes → Add page note**.
+Every page starts at line 1. Drag over the words you want to keep, then type in the small box under the selection. Click a number in the margin to select a complete line. The paper stays visible while you write.
 
-In **Notes**, click a page number to return to the passage. Choose **Edit** to revise or delete a note.
+- **Save** or <kbd>Ctrl + Enter</kbd> adds the note to the Notes panel. Clicking elsewhere also saves a nonempty note.
+- **Esc** or the **×** cancels the draft.
+- **Ctrl + C** copies the selected passage before you start typing.
+- **Notes → Add page note** lets you comment on a chart, photograph or scan.
+
+[![Text highlighted in Cream mode with an empty note box under the selection](docs/select.png)](docs/select.png)
+
+### Return to the exact passage
+
+Click a reference such as **Page 2 · Lines 16–17** in Notes to jump to the highlight. Saved lines are marked in amber. **Edit** opens the same small box for revising or deleting a note.
+
+![The Notes panel in Charcoal mode with two saved passages and their matching page and line references](docs/notebook.png)
 
 | What you want to share | What to click |
 |---|---|
-| One quote and question | **Copy** beside that note |
-| Every note in page order | **Copy for ChatGPT**, then paste into a chat |
-| A file to attach or keep | **Save notes as Markdown** |
+| A single quote and note | **Copy** beside the note |
+| All notes in page order | **Copy all notes** |
+| A readable file to share or keep | **Save notes as Markdown** |
 
-The export separates the author's words from your own. Page numbers follow the PDF viewer, which may differ from the printed page labels. [See the complete example export](docs/example-notes.md).
+[View the sample export](docs/example-notes.md). Each entry separates the quoted passage from your comment. The file contains text only. You choose where to send it.
 
-> **Welcome.pdf · Page 2**
->
-> **Selected text**  
-> The weekday peak is 93 MW, compared with 81 MW on the weekend.
->
-> **My note**  
-> Check both peaks against the chart. What is the percentage difference relative to the weekend?
-
-**Copy for ChatGPT** puts text on your clipboard. You decide where to paste it. If a question depends on a chart, attach the chart or PDF as well. The export contains text only.
+Page numbers follow the viewer and may differ from printed labels. Line numbers come from the PDF's text positions. They stay the same as you zoom or rotate. Unusual layouts and dense tables can group lines differently, so check the quote alongside the number. Image-only scans need a text layer for line numbering.
 
 ## Seven reading modes
 
@@ -94,7 +96,7 @@ The reader includes these references under **Reading modes → Studies & colors*
 
 ## Where your notes live
 
-- Luma reads PDFs locally. It has no document upload, analytics service or AI API connection. WebView2 maintains its own browser profile and may check for updates.
+- Luma reads PDFs locally. It has no document upload, analytics or cloud service. WebView2 maintains its own browser profile and may check for updates.
 - Notes and quotes are stored in plain text in the local WebView2 profile under `%LOCALAPPDATA%\LumaPDF\WebView`, including notes from password-protected PDFs. Use care on shared PCs.
 - Identical copies share notes, even after renaming. An edited PDF is treated as a different document. Export notes before clearing the profile. Markdown is a readable backup and cannot currently be imported.
 - Search, copying and passage notes require selectable text. Scans support page notes and color filters. The reader does not perform OCR, edit the original PDF or run embedded PDF scripts.
