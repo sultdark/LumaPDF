@@ -6,6 +6,7 @@ import {setupNotes} from './notes.js';
 const $=id=>document.getElementById(id);
 const container=$('container');
 const host=window.chrome?.webview;
+const mobile=window.lumaAndroid;
 const notifyHost=s=>host?.postMessage(s);
 const url=path=>new URL(path,location.href).href;
 pdf.GlobalWorkerOptions.workerSrc=url('pdfjs/build/pdf.worker.min.mjs');
@@ -18,7 +19,7 @@ const viewer=new PDFViewer({
   removePageBorders:true,annotationMode:pdf.AnnotationMode.ENABLE,
   annotationEditorMode:pdf.AnnotationEditorType.DISABLE,
   imageResourcesPath:url('pdfjs/web/images/'),enableAutoLinking:false,
-  enableSelectionRendering:false,maxCanvasPixels:16777216,enableDetailCanvas:true
+  enableSelectionRendering:false,maxCanvasPixels:mobile?5242880:16777216,enableDetailCanvas:true
 });
 links.setViewer(viewer);
 const notebook=setupNotes({bus,viewer,container,jump,say});
@@ -46,7 +47,7 @@ function scale(v){
   if(mode==='manual')viewer.currentScale=Math.min(5,Math.max(.15,v));
   else{
     const pv=viewer.getPageView(page-1);
-    const w=Math.max(.1,(container.clientWidth-76)*pv.scale/pv.width);
+    const w=Math.max(.1,(container.clientWidth-(mobile?mobile.margin():76))*pv.scale/pv.width);
     const h=Math.max(.1,(container.clientHeight-(viewer.pagesRotation%180?70:32))*pv.scale/pv.height);
     viewer.currentScale=mode==='page-width'?w:mode==='page-fit'?Math.min(w,h):Math.min(1.25,w,pv.width>pv.height?h:Infinity);
   }
@@ -194,7 +195,7 @@ $('exitFocus').onclick=$('focus').onclick=focusMode;
 window.addEventListener('keydown',e=>{
   if(e.defaultPrevented||!$('noteEditor').hidden||document.querySelector('dialog[open]')||e.altKey||e.isComposing)return;
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
-  if(ctrl&&k==='o')$('file').click();
+  if(ctrl&&k==='o')$('open').click();
   else if(ctrl&&k==='n'){if(e.shiftKey)$('notesBtn').click();else notebook.add()}
   else if(ctrl&&k==='f')showSearch();
   else if(k==='f1')$('help').click();
@@ -226,7 +227,10 @@ window.addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
-if(host){
+if(mobile){
+  mobile.start({viewer,container,notebook,openPdf,sample,say,panel,compare,scale,bus,
+    refit:()=>{if(ready)scale(mode==='manual'?'page-width':mode)}});
+}else if(host){
   host.addEventListener('sharedbufferreceived',e=>{
     const shared=e.getBuffer();
     try{

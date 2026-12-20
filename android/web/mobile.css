@@ -1,0 +1,120 @@
+:root{--rail-width:min(360px,100vw);font-family:Roboto,system-ui,sans-serif}
+body,button,input,textarea{font-family:Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{height:100vh;height:100dvh;-webkit-text-size-adjust:100%}
+button,button.primary{min-height:44px;min-width:44px;touch-action:manipulation}
+button .icon{width:21px;height:21px}
+header{height:62px;padding:0 6px 0 12px;gap:3px}
+.brand{min-width:0;flex:1;margin:0;font-size:17px;gap:9px;letter-spacing:-.4px}
+.brand>svg{width:31px;height:31px;flex-shrink:0}
+.brand span{display:block;min-width:0}
+#filename{font-size:11.5px;color:var(--muted);margin:4px 0 0;letter-spacing:0;font-weight:400}
+header .sep,header .wide{display:none}
+#open{padding:0 12px;border-radius:12px;gap:7px;min-height:40px;font-size:13px}
+#open .icon{width:17px}
+#help{display:inline-flex;min-width:36px}
+#workarea{isolation:isolate}
+main{position:relative}
+nav{order:10;justify-content:space-evenly;flex:none;gap:3px;height:61px;background:var(--rail);
+  border-top:1px solid var(--edge);border-bottom:0;padding:0 6px;position:static}
+nav button{font-size:13px}
+#page{width:36px;min-height:36px;padding:2px;font-size:14px}
+#count{min-width:0;padding:0 2px 0 5px}
+.tools{gap:0}
+.tools button{min-width:39px}
+#sideBtn,#notesBtn{flex-direction:column;gap:3px;position:relative;padding:0 4px;line-height:1.15;
+  min-width:64px;min-height:50px;font-size:11px;font-weight:500;max-width:92px}
+#sideName{display:block}
+#sideBtn[aria-expanded=true] #sideName{font-size:0}
+#sideBtn[aria-expanded=true] #sideName::after{content:"Modes";font-size:11px}
+.aa{font:500 22px/21px Georgia,serif;letter-spacing:-1px;color:var(--accent)}
+#noteCount{position:absolute;top:2px;right:5px;background:var(--accent);color:#231c12;padding:0 4px;
+  min-width:7px;font:600 10px/15px system-ui}
+#searchbar{padding:0 5px;gap:2px;height:51px}
+#searchbar>.icon{display:none}
+#query,#filterNotes,#password{font-size:16px}
+#matches{font-size:12px}
+#stage{background:#101518}
+#viewer{padding:9px 33px 4px}
+#viewer .lineNo{font-size:10px;height:13px}
+#viewer .lineNo.dense{font-size:9px}
+#viewer .page{margin-bottom:10px}
+.noLines #viewer{padding:8px 7px 4px}
+.noLines .lineRail{display:none}
+#container{scrollbar-width:none;touch-action:pan-x pan-y}
+#exitFocus{opacity:.7;right:8px;top:6px;min-height:37px}
+#side,#side.notebook{z-index:9;position:absolute;inset:auto 0 0 auto;max-height:100%;height:100%;
+  width:min(390px,100vw);box-shadow:-12px 0 36px #0006;overscroll-behavior:contain}
+#side:not(.notebook){height:auto;max-height:100%;border-radius:18px 18px 0 0;border:1px solid #394148;
+  padding:0 16px 16px;box-shadow:0 -10px 40px #0006}
+.modes h1{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  background:var(--rail);min-height:54px;margin-bottom:4px;font-size:19px}
+#choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#choices .mode{height:68px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
+  padding:4px;background:#252d34;border-radius:11px}
+#choices .mode[aria-pressed=true]{background:#f6b56c15;border-color:#f4bd83}
+.mode .swatch{width:44px;height:33px;font:20px/33px Georgia,serif}
+.mode .meta{flex:none;font-size:12px;font-weight:500}
+.mode .icon,.mode .meta small{display:none}
+#choices #mode6{grid-column:span 3;height:45px;flex-direction:row;gap:10px}
+#mode6 .swatch{width:34px;height:25px;font:18px/25px Georgia,serif}
+#compare{color:var(--accent);width:100%;margin-top:3px}
+#customPanel{margin:0 0 10px}
+#palette span{gap:6px}
+#palette input[type=color]{height:38px;width:38px}
+#inkHex,#paperHex{flex:1;width:0;padding:3px;min-width:0;text-align:center}
+.settings,.study{margin-top:4px;padding-top:13px;font-size:14px}
+.switch{min-height:42px}
+.switch input{transform:scale(1.13);margin-right:3px}
+#dim{height:25px}
+.study{margin-top:8px}
+#noNotes{padding:26px 22px;font-size:15px}
+#notesPane .noteHeading{padding:5px 10px 5px 16px;gap:4px}
+#pageNote,.entry .actions button,.entry .loc{min-height:40px}
+.entry .actions button{min-width:38px}
+#shareBox #savePdf{min-height:46px}
+#shareBox{padding:11px 16px 3px}
+#noteEditor{width:min(410px,96vw);padding:10px 12px;border-radius:15px;box-shadow:0 6px 28px #0005}
+#noteEditor button{min-height:39px;min-width:36px;font-size:13px}
+#noteBody{font:16px/22px system-ui;min-height:38px;padding:7px 0}
+#noteEditor .actions{margin-top:3px}
+#noteEditor #saveNote{border-radius:10px}
+body:has(#noteEditor:not([hidden])) nav{display:none}
+#toolsDialog{width:min(440px,100%);max-width:100%;max-height:96dvh;margin:auto auto 0;
+  border-radius:20px 20px 0 0;padding:10px 20px 18px;box-sizing:border-box}
+#toolsDialog .zoomRow,#toolsDialog .grid,#toolsDialog label{border-block-end:1px solid #3c444b;padding:8px 0}
+#toolsDialog .zoomRow{display:flex;align-items:center}
+#toolsDialog .zoomRow span{margin-right:auto}
+#toolsDialog .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toolsDialog .grid button{background:#2b343c;padding:0 3px}
+#toolsDialog .grid button[aria-pressed=true]{color:var(--accent)}
+#toolsDialog #focus{position:static;display:inline-flex}
+#toolsDialog #welcome{color:var(--accent);padding:0}
+#toolsDialog small{display:block;color:var(--muted);margin-top:10px}
+#message{width:max-content;max-width:80vw;bottom:72px;box-sizing:border-box}
+@media(min-width:650px){
+  header{padding:0 18px;gap:10px}
+  nav{justify-content:center;gap:36px}
+  #side:not(.notebook){border-radius:18px 0 0 0}
+}
+@media(max-width:359px){
+  header{gap:1px;padding-left:7px}
+  .brand{gap:5px}.brand>svg{width:25px}
+  #open{padding:0 8px}#open .icon{display:none}
+  #sideBtn,#notesBtn{min-width:50px}
+  .tools button{min-width:33px}
+  #choices .mode .meta{font-size:11px}
+}
+@media(max-height:500px){
+  header{height:48px}
+  nav{height:50px}
+  #noteEditor{max-height:94dvh;overflow:auto}
+  #shareBox{padding:3px 8px;display:flex;align-items:center}
+  #shareBox #savePdf{min-height:42px}
+  #shareBox>div{margin:0}
+  #shareBox>div button{font-size:12px}
+  body:has(#noteEditor:not([hidden])) header,body:has(#query:focus) nav{display:none}
+}
+@media(max-height:500px) and (max-width:440px){
+  #shareBox{flex-direction:column}
+  #shareBox>div{width:100%}
+}

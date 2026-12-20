@@ -13,3 +13,10 @@ __pycache__/
 *.pyc
 
 /LumaPDF/reader/pdflib/
+/.android-signing/
+/android/out/
+*.jks
+*.keystore
+*.p12
+*.apk
+*.idsig

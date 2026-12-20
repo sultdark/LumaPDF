@@ -3,19 +3,33 @@
   <h1>Luma PDF</h1>
   <p><strong>Read comfortably after dark. Write notes directly beneath the words you select.</strong></p>
   <p>Created by <strong>Sult</strong></p>
-  <p>Windows 10 &amp; 11 · x64 · Works offline · No account or subscription</p>
-  <p><a href="https://github.com/sultdark/LumaPDF/raw/23973c54b6fe916ea344fd3eb114a461003628d9/LumaPDF-1.3.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
+  <p>Android 10+ · Windows 10 &amp; 11 x64 · Works offline · No account or subscription</p>
+  <p><a href="https://github.com/sultdark/LumaPDF/raw/68e1c63cf2e5aef79b282a0537384406fab213fc/LumaPDF-1.0.0-Android.apk"><strong>Download for Android</strong></a> &nbsp; · &nbsp; <a href="https://github.com/sultdark/LumaPDF/raw/23973c54b6fe916ea344fd3eb114a461003628d9/LumaPDF-1.3.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
 </div>
 
 ![Luma PDF with the inline editor on line 6, two saved notes and the Save PDF with notes button](docs/example.png)
 
 [Open the example PDF with two saved notes](docs/example-with-notes.pdf) · [See the same notes as Markdown](docs/example-notes.md)
 
-Luma PDF is a Windows reader for books, articles and research papers. Open a PDF, choose a comfortable color pair and select any passage to start writing. Each note remembers the page, the line numbers and the exact words you selected.
+Luma PDF is an offline reader for Android and Windows. Use it for books, articles and research papers. Open a PDF, choose a comfortable color pair and select any passage to start writing. Each note remembers the page, the line numbers and the exact words you selected.
 
 When a chart relies on color, press <kbd>0</kbd> to see the original page. Press it again to return to your reading mode.
 
-## Get started
+## Samsung Galaxy and other Android devices
+
+[Download the signed Android APK](https://github.com/sultdark/LumaPDF/raw/68e1c63cf2e5aef79b282a0537384406fab213fc/LumaPDF-1.0.0-Android.apk) · [Android guide and checksum](android/README.md)
+
+Open the APK from **My Files → Downloads** and choose **Install**. Luma PDF requires Android 10 or later and a current Android System WebView. Tap **Open PDF** or share a PDF from another app. Pinch to zoom, tap **Aa** to adjust colors, and tap a line number to write a note.
+
+<p align="center">
+  <img src="docs/android-reader.png" width="29%" alt="Luma PDF in Cream mode on a phone">
+  <img src="docs/android-modes.png" width="29%" alt="Choosing a reading mode on Android">
+  <img src="docs/android-notes.png" width="29%" alt="Notes and export controls on Android">
+</p>
+
+To move your notes between phone and PC, choose **Notes → Save PDF with notes** and open the new copy on the other device. Local notes do not sync automatically. Export them before uninstalling or clearing app data.
+
+## Get started on Windows
 
 1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/23973c54b6fe916ea344fd3eb114a461003628d9/LumaPDF-1.3.0-Windows-x64.zip) and choose **Extract All**.
 2. Open the extracted folder and double-click **LumaPDF.exe**. Keep the adjacent files and folders together.
@@ -95,7 +109,7 @@ The reader includes these references under **Reading modes → Studies & colors*
 
 </details>
 
-## Keyboard shortcuts
+## Windows keyboard shortcuts
 
 | Action | Keys | Action | Keys |
 |---|---|---|---|
@@ -106,7 +120,7 @@ The reader includes these references under **Reading modes → Studies & colors*
 | Find text | <kbd>Ctrl + F</kbd> | Previous / next page | <kbd>←</kbd> / <kbd>→</kbd> |
 | Focus / exit | <kbd>F11</kbd> / <kbd>Esc</kbd> | Help and sample PDF | <kbd>F1</kbd> |
 
-## Where your notes live
+## Where your notes live on Windows
 
 - Luma reads PDFs locally. It has no document upload, analytics or cloud service. WebView2 maintains its own browser profile and may check for updates.
 - Notes and quotes are stored in plain text in the local WebView2 profile under `%LOCALAPPDATA%\LumaPDF\WebView`, including notes from password-protected PDFs. Use care on shared PCs.
@@ -115,6 +129,6 @@ The reader includes these references under **Reading modes → Studies & colors*
 
 ## Development and feedback
 
-The Windows host uses C# and WebView2. [PDF.js](https://mozilla.github.io/pdf.js/) renders each page. The reading filters and note tools run locally. See the [build and test guide](docs/BUILD.md) and [third-party notices](docs/BUILD.md#components).
+The [Android host](android/README.md) uses Java and Android System WebView. The Windows host uses C# and WebView2. [PDF.js](https://mozilla.github.io/pdf.js/) renders each page. The reading filters and note tools run locally. See the [build and test guide](docs/BUILD.md) and [third-party notices](docs/BUILD.md#components).
 
-[Report a bug or suggest an improvement](https://github.com/sultdark/LumaPDF/issues/new). Include your Windows version and the shortest steps that reproduce the problem. Use the sample PDF if possible and keep private papers and notes out of public issues.
+[Report a bug or suggest an improvement](https://github.com/sultdark/LumaPDF/issues/new). Include your Android or Windows version and the shortest steps that reproduce the problem. Use the sample PDF if possible and keep private papers and notes out of public issues.

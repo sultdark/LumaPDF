@@ -252,6 +252,7 @@ export function setupNotes({bus,viewer,container,jump,say}){
     for(const p of new Set(note.anchors.map(a=>a.page)))lines.ensure(p);
   }
   function newPage(){
+    if(window.lumaAndroid)panel(false);
     const page=viewer.currentPageNumber;
     edit({page,end:page,quote:'',anchors:[]});
   }
@@ -334,6 +335,11 @@ export function setupNotes({bus,viewer,container,jump,say}){
   async function share(which,exportFile){
     await Promise.all([...new Set(which.flatMap(n=>n.anchors.map(a=>a.page)))].map(lines.ensure));
     const payload=asMarkdown(filename,total,which,lines.label);
+    if(window.lumaAndroid){
+      if(exportFile)window.lumaAndroid.save('md',filename,new TextEncoder().encode(payload));
+      else window.lumaAndroid.copy(payload);
+      return;
+    }
     if(host){
       if(exportFile){
         const stem=filename.replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\r\n]/g,'_').slice(0,100);
@@ -372,7 +378,8 @@ export function setupNotes({bus,viewer,container,jump,say}){
       if(source!==pdf)return;
       const {bytes,fallback}=await annotatedPdf(source,entries,lines.label,textRange);
       if(source!==pdf)return;
-      downloadPdf(bytes,name);
+      if(window.lumaAndroid)window.lumaAndroid.save('pdf',name,bytes);
+      else downloadPdf(bytes,name);
       if(fallback)say('Some passages could only be saved as page comments.');
     }catch(error){
       console.warn('PDF export',error.name,error.message);
@@ -390,6 +397,11 @@ export function setupNotes({bus,viewer,container,jump,say}){
   window.addEventListener('storage',e=>{if(e.key===key){notes=read();draw()}});
   return {
     add,finish,
+    offerSelection(){
+      if(draft?.id || body.value || document.activeElement===body)return;
+      const selected=capture();
+      if(selected)edit(selected,false);
+    },
     async identify(bytes){
       const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       return 'luma.notes.1.'+Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
