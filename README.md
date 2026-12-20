@@ -3,7 +3,7 @@
   <h1>Luma PDF</h1>
   <p><strong>Read papers after dark. Keep every question next to the passage that prompted it.</strong></p>
   <p>Windows 10 &amp; 11 · x64 · Works offline · No account or subscription</p>
-  <p><a href="https://github.com/sultdark/LumaPDF/releases/download/v1.1.0/LumaPDF-1.1.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
+  <p><a href="https://github.com/sultdark/LumaPDF/raw/826abb06acece479af67a158c05455a15d5da334/LumaPDF-1.1.0-Windows-x64.zip"><strong>Download for Windows</strong></a> &nbsp; · &nbsp; <a href="#take-notes-and-share-them">How notes work</a> &nbsp; · &nbsp; <a href="#seven-reading-modes">Reading modes</a> &nbsp; · &nbsp; <a href="docs/BUILD.md">Build from source</a></p>
 </div>
 
 ![Luma PDF in Charcoal mode with two highlights listed by page and a Copy for ChatGPT button](docs/notebook.png)
@@ -14,7 +14,7 @@ If a number looks wrong, select it and write a question. Luma keeps the quote an
 
 ## Get started
 
-1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/releases/download/v1.1.0/LumaPDF-1.1.0-Windows-x64.zip) and choose **Extract All**.
+1. Download the [Windows ZIP](https://github.com/sultdark/LumaPDF/raw/826abb06acece479af67a158c05455a15d5da334/LumaPDF-1.1.0-Windows-x64.zip) and choose **Extract All**.
 2. Open the extracted folder and double-click **LumaPDF.exe**. Keep the adjacent files and folders together.
 3. Try the sample paper, drag in a PDF, or press <kbd>Ctrl</kbd> + <kbd>O</kbd>. You can also choose Luma PDF from Windows **Open with**.
 
