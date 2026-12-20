@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Luma PDF</title>
+<link rel="stylesheet" href="pdfjs/web/pdf_viewer.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="notes.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="tint" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feColorMatrix id="tones" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/>
+  </filter>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 8z"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="brand">
+  <svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true">
+   <path fill="#f3bd80" d="M31 5a17 17 0 1 0 15 23A16 16 0 0 1 31 5M45 13l1.5 4.5L51 19l-4.5 1.5L45 25l-1.5-4.5L39 19l4.5-1.5zM54 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+   <path fill="#f7ecdc" d="M4 35q17 0 26 9v15q-10-9-26-9z"/><path fill="#f3bd80" d="M60 35q-17 0-26 9v15q10-9 26-9z"/>
+  </svg>
+  <span>Luma <b>PDF</b></span>
+ </div>
+ <button id="open" class="primary" title="Open a PDF (Ctrl + O)"><svg class="icon"><use href="#folder"/></svg>Open PDF</button>
+ <input id="file" type="file" accept=".pdf,application/pdf" hidden>
+ <div id="filename" dir="auto">Welcome.pdf</div>
+ <button id="findBtn" title="Find in document (Ctrl + F)" aria-label="Find in document"><svg class="icon"><use href="#find"/></svg><span class="wide">Find</span></button>
+ <button id="notesBtn" title="Show notes (Ctrl + Shift + N)" aria-controls="notesPane" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM15 21v-6h6M8 8h8M8 12h4"/></svg>Notes <span id="noteCount" hidden></span></button>
+ <button id="help" title="Keyboard shortcuts and help (F1)" aria-label="Help"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.2 12.3 12 13 12 14m0 2.6v.2"/></svg></button>
+ <div class="sep"></div>
+ <button id="sideBtn" aria-expanded="true" aria-controls="side" title="Show or hide reading modes (M)"><svg class="icon"><use href="#panel"/></svg><span id="sideName">Reading modes</span></button>
+</header>
+<div id="workarea">
+ <main>
+  <nav aria-label="Document controls">
+   <div class="tools">
+    <button id="prev" title="Previous page (Left)" aria-label="Previous page"><svg class="icon"><use href="#left"/></svg></button>
+    <input id="page" type="text" inputmode="numeric" aria-label="Go to page" value="1" autocomplete="off">
+    <span id="count">/ –</span>
+    <button id="next" title="Next page (Right)" aria-label="Next page"><svg class="icon"><use href="#right"/></svg></button>
+   </div>
+   <div class="sep"></div>
+   <div class="tools">
+    <button id="minus" title="Zoom out (−)" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="percent" title="Reset zoom to 100%">100%</button>
+    <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   </div>
+   <div class="sep"></div>
+   <div class="tools">
+    <button id="width" title="Fit width (W)" aria-label="Fit width"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v16M21 4v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg></button>
+    <button id="fit" title="Fit whole page (F)" aria-label="Fit page"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4"/><rect x="8" y="6" width="8" height="12" rx="1"/></svg></button>
+    <button id="rotate" title="Rotate clockwise (R)" aria-label="Rotate clockwise"><svg class="icon" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.5 7m1.5-7V4m0 6h-6"/></svg></button>
+   </div>
+   <button id="focus" title="Focus mode (F11)" aria-label="Focus mode"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>
+  </nav>
+  <div id="searchbar" hidden>
+   <svg class="icon"><use href="#find"/></svg>
+   <input id="query" type="search" placeholder="Find in document" aria-label="Search text" autocomplete="off">
+   <span id="matches" aria-live="polite"></span>
+   <button id="prevMatch" title="Previous match (Shift + Enter)" aria-label="Previous match"><svg class="icon"><use href="#left"/></svg></button>
+   <button id="nextMatch" title="Next match (Enter)" aria-label="Next match"><svg class="icon"><use href="#right"/></svg></button>
+   <button id="endFind" title="Close search (Esc)" aria-label="Close search"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div id="stage">
+   <div id="container" tabindex="0" aria-label="PDF pages"><div id="viewer" class="pdfViewer"></div></div>
+   <div id="loading" role="status">Opening PDF…</div>
+   <div id="ruler" hidden></div>
+   <button id="exitFocus" hidden>Exit focus &nbsp; Esc</button>
+  </div>
+ </main>
+ <aside id="side">
+  <div id="readingPane">
+  <section class="modes">
+   <h1>Reading mode</h1>
+   <div id="choices" role="group" aria-label="Reading mode"></div>
+   <div id="customPanel" hidden>
+    <div id="palette">
+     <label>Text <span><input type="color" id="ink" aria-label="Choose text color"><input id="inkHex" maxlength="7" aria-label="Text hex color" spellcheck="false"></span></label>
+     <label>Page <span><input type="color" id="paper" aria-label="Choose page color"><input id="paperHex" maxlength="7" aria-label="Page hex color" spellcheck="false"></span></label>
+    </div>
+    <div id="contrast" aria-live="polite"></div>
+   </div>
+  </section>
+  <section class="settings">
+   <div class="row"><label for="dim">Page dimming</label><output id="dimValue" for="dim">0%</output></div>
+   <input type="range" id="dim" min="0" max="65" step="1" value="0">
+   <label class="row switch">Keep color accents<input id="colorful" type="checkbox" checked></label>
+   <label class="row switch">Reading guide<input id="guide" type="checkbox" title="A guide follows your pointer (G)"></label>
+  </section>
+  <section class="study">
+   <div class="row"><h2 id="studyName"></h2></div>
+   <p id="note"></p>
+   <button id="sources"><svg class="icon"><use href="#info"/></svg>Studies &amp; colors</button>
+  </section>
+  </div>
+  <div id="notesPane" hidden>
+   <div class="row"><h1>My notes</h1><button id="hideNotes" title="Hide notes" aria-label="Hide notes"><svg class="icon"><use href="#close"/></svg></button></div>
+   <button id="pageNote">+ Add page note</button>
+   <div id="noNotes"><h2>Select a passage</h2><p>Drag across the text, then click <b>Add note</b> or press <kbd>Ctrl + N</kbd>.</p><p>For charts and scanned pages, add a page note instead.</p></div>
+   <div id="noteList"></div>
+   <div id="shareBox" hidden>
+    <button class="primary" id="copyAll">Copy for ChatGPT</button>
+    <button id="exportNotes">Save notes as Markdown</button>
+    <p>Paste into a chat or attach the saved file. Only your notes, selected text, filename and page numbers are included.</p>
+   </div>
+   <p class="localHint">Notes stay on this PC. Export a copy to keep a backup.</p>
+  </div>
+ </aside>
+</div>
+<button id="quickNote" class="primary" hidden>＋ Add note <kbd>Ctrl + N</kbd></button>
+<dialog id="noteEditor" aria-labelledby="editTitle">
+ <div class="top"><h2 id="editTitle">New note</h2><span id="notePage"></span></div>
+ <blockquote id="selectedQuote" dir="auto"></blockquote>
+ <label for="noteBody">Your note</label>
+ <textarea id="noteBody" dir="auto" rows="4" placeholder="Ask a question, suggest an edit or flag a number to check…"></textarea>
+ <p id="noteError" role="alert" hidden></p>
+ <div class="actions"><button id="removeNote" hidden>Delete</button><button id="cancelNote">Cancel</button><button id="saveNote" class="primary" title="Save note (Ctrl + Enter)">Save note</button></div>
+</dialog>
+<dialog id="details" aria-labelledby="modalHeading">
+ <div class="top"><h2 id="modalHeading"></h2><button id="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+ <div id="detailsContent"></div>
+</dialog>
+<dialog id="locked" aria-labelledby="lockTitle">
+ <h2 id="lockTitle">Password required</h2><p id="passNote">Enter the password to open this PDF.</p>
+ <input type="password" aria-label="PDF password" id="password" autocomplete="off">
+ <div class="actions"><button id="cancelPass">Cancel</button><button id="sendPass" class="primary">Open</button></div>
+</dialog>
+<div id="drop" hidden>Drop a PDF here</div>
+<div id="message" hidden role="status"></div>
+<noscript>Luma PDF requires JavaScript in WebView2.</noscript>
+<script type="module" src="reader.js"></script>
+</body></html>

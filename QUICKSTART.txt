@@ -1,0 +1,100 @@
+LUMA PDF   /   Windows x64   /   1.1
+
+START READING
+
+1. Choose Extract All in Windows and open the extracted LumaPDF folder.
+2. Double-click LumaPDF.exe. Keep the reader folder and DLLs next to it.
+3. Choose Open PDF, press Ctrl + O, or drop a PDF into the window.
+   Press 0 to compare your chosen filter with the original colors.
+
+To use Windows "Open with", right-click a PDF, choose Open with, then
+choose another application and browse to the extracted LumaPDF.exe.
+The reader does not register itself as the default application.
+
+The app is portable. It needs 64-bit Windows 10 or 11, .NET Framework 4.8
+and a current Microsoft Edge WebView2 Runtime. It does not need Python,
+a subscription or a separate PDF program. This build is unsigned.
+A missing runtime is available from Microsoft at
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+READING MODES
+
+1  Normal          Original rendering with no tint or dimming.
+2  Proofreading    Dark text on white with an extra contrast adjustment.
+3  Cream           Soft black lettering on a warm page. First-run default.
+4  Peach           Black on the peach background in Rello & Bigham.
+5  Charcoal        Light gray on dark gray from Xie and colleagues.
+6  Midnight        White on black, as in Muhamad & Mokhtar.
+7  Custom          Pick colors or enter six-digit hex values.
+
+Open Studies & colors at the bottom of the reading panel to see the
+research, DOI references, exact color pairs and design adaptations.
+Scroll down if you have a small screen. Different studies measured
+different outcomes. Your screen brightness and room lighting matter.
+
+Colors are display filters. They also affect scans, illustrations and
+grayscale images. Keep color accents retains some color differences.
+Press 0 to check original figures and photographs. Page dimming affects
+the page only, and the optional reading guide follows the mouse pointer.
+
+NOTES AND SHARING
+
+Select text and click Add note. Type a comment or question, then press
+Ctrl + Enter. The selection is highlighted. Open Notes to revisit a page,
+edit a note, copy one note or copy all notes for ChatGPT. Use Add page
+note for a diagram or scan. Save notes as Markdown creates a UTF-8 .md file.
+Paste the copied text into a chat or attach that file yourself.
+
+The export contains the filename, PDF page numbers, selected quotations
+and your notes, plus a short request to review them in order. Review the
+contents before sharing. Only attach the source PDF if needed.
+
+Notes are stored as plain text in the local WebView2 profile, separate
+from the original PDF. Identical copies share notes, even if renamed.
+Changed PDF files get separate notes. Removing the profile clears local
+notes. Export a backup first, especially for password-protected documents.
+
+SHORTCUTS
+
+Ctrl + O       Choose a document
+Ctrl + N       Write a note on a selection or page
+Ctrl + Enter   Save a note
+Ctrl + Shift + N   Toggle the notes panel
+Ctrl + F       Search for text
+Enter          Next result while searching
+Shift + Enter  Previous result while searching
+Ctrl + C       Copy selected text
+Left / Right   Previous / next page
+Home / End     First / last page
++ / -          Zoom in / out
+Ctrl + 0       Actual size
+W / F          Fit width / fit page
+R              Rotate clockwise
+0              Switch between Normal and the last filter
+1 through 7    Select a reading mode
+M              Show or hide the reading panel
+G              Toggle the reading guide
+F11 / Esc      Enter or exit focus mode
+F1             Help and sample document
+
+LOCAL OPERATION
+
+PDFs are opened locally and the app leaves the original files unchanged.
+It does not upload documents or implement analytics. It saves display
+preferences in the WebView2 profile under %LOCALAPPDATA%\LumaPDF.
+The runtime manages its own cache and may check for updates separately.
+Use F1 to reopen the included sample. Its graph is illustrative.
+
+The reader does not edit PDFs or run embedded scripts. External PDF links
+are disabled. Scanned pages require an existing text layer for search or
+copying. The color filter still works on image-only pages.
+
+BUNDLED COMPONENTS AND SOURCE
+
+Mozilla PDF.js 6.5.438, compatibility build, Apache License 2.0.
+Its license is in reader\pdfjs\LICENSE. Resource licenses accompany the
+fonts, color profiles, character maps and WebAssembly modules.
+Microsoft WebView2 SDK 1.0.4402.50. See the licenses directory.
+The reader interface is in reader\index.html, reader\reader.css,
+reader\reader.js and reader\modes.js. Windows host source and a rebuild
+script are in source. No build is needed for ordinary use.

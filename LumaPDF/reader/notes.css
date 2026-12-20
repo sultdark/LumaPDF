@@ -1,0 +1,38 @@
+#notesBtn[aria-expanded=true]{background:#f4bd8312;color:var(--accent)}
+#noteCount{background:#f4bd8323;border-radius:12px;padding:1px 7px;font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+#side.notebook{width:326px}
+#notesPane h1{margin:0}
+#notesPane p,#shareBox p{font-size:13px;line-height:1.55;color:#b1bfcb;margin:9px 0}
+#notesPane .localHint{font-size:12px;color:#a6b0bb}
+#notesPane .row{margin-bottom:14px}
+#pageNote,#exportNotes{width:100%;border:1px solid #455059;font-size:13px}
+#noNotes{padding:21px 0 16px}
+#noNotes b{font-weight:600;color:var(--accent)}
+#quickNote{position:fixed;z-index:90;box-shadow:0 2px 12px #100a044d;line-height:1.2;font-size:14px;padding:3px 12px}
+#quickNote kbd{font:12px "Segoe UI";opacity:.8}
+#noteList{display:grid;gap:14px;margin:17px 0}
+.entry{border-radius:10px;background:#232b31;border:1px solid #364149;padding:12px;min-width:0}
+#notesPane .entry .row{margin-bottom:8px}
+.entry button{font-size:12px;min-height:26px}
+.entry .loc{color:#f4bd83;font-weight:600;margin-left:-5px}
+.entry .actions{margin:0;gap:0}
+#notesPane .entry p{color:#edf0f3;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;margin:10px 0 0;font-size:14px}
+#notesPane blockquote,#selectedQuote{margin:0;border-left:3px solid #e8ae63;padding-left:10px;color:#cdd5dc;font:15px/1.5 Georgia,serif;overflow-wrap:anywhere;user-select:text;white-space:pre-wrap}
+#notesPane blockquote{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#noteEditor{width:min(510px,94vw)}
+#noteEditor .top{margin:0 0 16px}
+#selectedQuote{max-height:23vh;overflow-y:auto;margin:0 0 18px;font-size:16px}
+#notePage{font-size:13px;color:var(--accent)}
+#noteEditor label{display:block;color:#cad3dc;font-weight:600;font-size:13px}
+#noteBody{box-sizing:border-box;resize:vertical;max-height:40vh;width:100%;min-height:82px;padding:11px 13px;border-radius:8px;border:1px solid #49545c;outline:none;color:#edf0f3;background:#11171b;font:15px/1.5 "Segoe UI",sans-serif;user-select:text;margin-top:7px}
+#noteBody:focus{border-color:var(--accent)}
+#removeNote,#noteError{color:#ffa393}
+#removeNote{margin-right:auto}
+#shareBox{border-top:1px solid #3c474f;padding-top:16px;margin-top:12px}
+#shareBox button{width:100%;margin-bottom:7px}
+#shareBox p{font-size:12px}
+#viewer .textLayer ::highlight(luma-mark){background-color:rgba(251,170,26,.24)}
+#viewer .textLayer ::highlight(luma-target){background-color:rgba(251,160,20,.35)}
+#viewer .textLayer ::selection{background:rgba(93,169,255,.52)}
+@media(max-width:950px){#side.notebook{width:285px}header{gap:4px}#filename{margin-inline:4px}}
+@media(max-width:705px){.brand span,#help{display:none}.brand{margin-right:0}header{padding-inline:7px}}
